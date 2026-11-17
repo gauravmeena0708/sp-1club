@@ -112,6 +112,32 @@ body {
   display: inline-block;
 }
 
+/* Mode Switcher Navigation */
+.mode-nav {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  background: #e2e8f0;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #475569;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.tab-btn.active {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
 /* Card */
 .card {
   background: var(--bg-card);
@@ -126,7 +152,7 @@ body {
 .drop-zone {
   border: 2px dashed #94a3b8;
   border-radius: var(--radius);
-  padding: 40px 20px;
+  padding: 36px 20px;
   text-align: center;
   cursor: pointer;
   background-color: #f8fafc;
@@ -307,6 +333,71 @@ body {
   font-size: 0.85rem;
 }
 
+/* PDF Page Thumbnails Grid */
+.pdf-pages-container {
+  margin-top: 14px;
+}
+
+.pages-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.page-count-badge {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--primary);
+}
+
+.thumbnails-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.thumb-card {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #f1f5f9;
+  text-align: center;
+  padding: 4px;
+}
+
+.thumb-card img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+
+.thumb-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #334155;
+  margin-top: 2px;
+}
+
+.thumb-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(185, 28, 28, 0.85);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  line-height: 22px;
+  cursor: pointer;
+}
+
 /* Badges and Alerts */
 .status-badge {
   padding: 10px 12px;
@@ -360,6 +451,12 @@ body {
   cursor: pointer;
   border: none;
   min-height: 48px; /* Accessible touch target */
+}
+
+.btn-small {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
 }
 
 .btn-primary {

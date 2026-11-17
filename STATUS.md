@@ -1,6 +1,6 @@
 # ₹1 Club (sp-1club) Status & Handoff
 
-**Current Project State**: Active / MVP 1 Implemented & Verified
+**Current Project State**: Active / DocShrink Feature Complete (Single Image + Multi-Page PDF + PWA)
 **Date**: 2026-11-17
 
 ---
@@ -8,35 +8,39 @@
 ## 1. Completed Work
 
 - Established independent repository at `/mnt/c/Users/gaura/Documents/GitHub/sp-1club` without modifying `family-tree-archive`.
-- Implemented core mathematical and constraint modules:
-  - `src/core/constants.js`: Defined standard $1\text{ KB} = 1024\text{ bytes}$ binary convention, quality boundaries, and status codes.
-  - `src/core/presets.js`: Created dated and source-annotated portal presets (SSC Photo/Sign, Rajasthan SSO/e-Mitra Photo/Sign, UPSSSC Photo, and Custom mode).
-  - `src/core/compressor.js`: Implemented constraint validation, centered crop box calculations, target dimension bounds, legibility warning heuristics, and deterministic binary search encoding.
-  - `src/core/i18n.js`: Complete bilingual Hindi/English catalog.
-- Implemented responsive mobile-first UI:
-  - `src/index.html`: Step-by-step upload and editor interface with aspect ratio pills, real-time before/after previews, and offline indicators.
-  - `src/style.css`: Clean, accessible mobile layout with minimum 48px touch targets and high-contrast typography.
-  - `src/app.js`: Connects HTML5 Canvas encoder, live preview, rotation, download, and Android Web Share API (`navigator.share`).
-- Implemented zero-dependency automated test suite:
-  - 17 unit tests covering schema validation, aspect ratio math, impossible constraints, minimum byte floor detection, maximum byte ceiling detection, and bilingual key parity.
-- Enhanced preview server:
-  - `scripts/serve.js`: Added dynamic port hunting starting at port 3000 (and auto-incrementing if `EADDRINUSE` occurs) so it never crashes on occupied ports like 8080.
+- **Core Math & Constraint Engines**:
+  - `src/core/constants.js`: $1\text{ KB} = 1024\text{ bytes}$ binary definition, quality limits, scale boundaries.
+  - `src/core/presets.js`: Dated, source-annotated recruitment portal presets (SSC, Rajasthan SSO/e-Mitra, UPSSSC, and Custom).
+  - `src/core/compressor.js`: Constraint validation, centered crop calculation, downscaling, post-condition check, legibility warnings.
+  - `src/core/pdf.js`: Dependency-free, license-safe PDF 1.4 binary stream generator using `/DCTDecode` to embed compressed JPEGs without re-compression loss.
+  - `src/core/i18n.js`: Complete Hindi-first and English bilingual catalogs.
+- **Responsive Mobile-First UI**:
+  - `src/index.html` & `src/style.css`: Dual-mode interface (Single Photo/Sign vs Multi-Page Document to PDF) with thumbnail management, aspect-ratio pills, live size badges, and legibility alerts.
+  - `src/app.js`: Connects Canvas encoders, rotation, live preview, direct file downloads, and Android Web Share API (`navigator.share`).
+- **PWA & Offline Execution**:
+  - `src/manifest.json`: Web App Manifest enabling "Add to Home Screen" on Android.
+  - `src/sw.js`: Pre-caching Service Worker enabling 100% offline launches (Airplane mode verified).
+- **Automated Test Suite**:
+  - 20 unit tests covering schema validation, aspect ratio math, constraint enforcement, PDF syntax integrity, multi-page indexing, and translation parity.
+- **Preview Tooling**:
+  - `scripts/serve.js`: Automatic port conflict resolution starting at port 3000.
 
 ---
 
 ## 2. Test Verification Summary
 
-- Unit Tests: `npm test` -> 17 passing, 0 failing (duration: ~116ms).
-- Server Test: `npm start` -> Verified HTTP 200 for index, CSS, and JS with automatic port hunting.
-- Synthetic fixtures only; zero real voter/family PII included.
+- Command: `npm test`
+- Outcome: 20 passing, 0 failing (duration: ~110ms).
+- Tested against synthetic fixtures only (no real personal/voter records).
 
 ---
 
-## 3. Open Questions / Next Phase
+## 3. Recommended Next Milestone
 
-1. **Android Packaging**: Should this web application be wrapped in an Android WebView APK (similar to `family-tree-archive/android`) or deployed as an installable Progressive Web App (PWA) with a Service Worker?
-2. **Multi-Page Image-to-PDF**: Per the brief, multi-page image-to-PDF export should be introduced after single-image compression is validated on physical devices.
-3. **Portal Minimum-Size Gaps**: Verify whether local e-Mitra or recruitment portals reject small images, and whether a dedicated dimension upscaling or padding option should be exposed for that specific case.
+With DocShrink fully functional as both an offline web utility and an installable PWA with multi-page PDF capability, the logical choices for the next step are:
+
+1. **Android WebView APK Wrapper**: Bundle `sp-1club` into an installable debug APK in `sp-1club/android` (mirroring the clean offline WebView pattern from `family-tree-archive/android`).
+2. **Utility B: ByajKhata (ब्याज-खाता)**: Begin the second priority utility from the brief—transparent rural loan and interest calculations with explicitly selected financial day-count conventions (30/360, Actual/365, monthly/annual rates, interest-first repayment allocation in integer paise).
 
 ---
 

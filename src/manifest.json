@@ -1,0 +1,18 @@
+{
+  "name": "कागज़-सुधार (DocShrink) — ₹1 Club",
+  "short_name": "DocShrink",
+  "description": "सरकारी फॉर्म व परीक्षा पोर्टल हेतु फ़ोटो, हस्ताक्षर व PDF साइज़ ठीक करें (100% ऑफ़लाइन)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#15803d",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2315803d'/><text x='50' y='65' font-size='50' font-family='sans-serif' text-anchor='middle' fill='white'>₹1</text></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

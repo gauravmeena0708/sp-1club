@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#15803d">
+  <meta name="description" content="₹1 Club DocShrink — Offline Photo, Signature and Document PDF Sizer">
   <title>कागज़-सुधार (DocShrink) — ₹1 Club</title>
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,103 +24,154 @@
       <span class="dot-green"></span>
       <span id="offlineBadgeText">100% ऑफ़लाइन — आपका डेटा आपके फ़ोन में सुरक्षित है</span>
     </div>
+
+    <!-- Mode Switcher -->
+    <nav class="mode-nav">
+      <button type="button" id="tabSingle" class="tab-btn active">फ़ोटो / हस्ताक्षर</button>
+      <button type="button" id="tabPdf" class="tab-btn">दस्तावेज़ से PDF</button>
+    </nav>
   </header>
 
   <main class="app-main">
-    <!-- Step 1: Upload / Pick View -->
-    <section id="uploadSection" class="card upload-card">
-      <input type="file" id="fileInput" accept="image/*" class="visually-hidden">
-      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-labelledby="pickTitle pickSubtitle">
-        <div class="drop-icon">📷</div>
-        <h2 id="pickTitle" class="drop-title">फ़ोटो या हस्ताक्षर चुनें</h2>
-        <p id="pickSubtitle" class="drop-subtitle">फ़ाइल चुनने के लिए यहाँ टैप करें या खींचकर लाएं</p>
-        <span class="btn btn-primary" id="chooseFileBtn">फ़ाइल चुनें</span>
-      </div>
-    </section>
-
-    <!-- Step 2: Editor & Processing View (hidden until image loaded) -->
-    <section id="editorSection" class="card editor-card hidden">
-      <div class="section-toolbar">
-        <button id="changeImageBtn" class="btn btn-outline" type="button">दूसरी फ़ोटो चुनें</button>
-        <button id="rotateBtn" class="btn btn-secondary" type="button">↻ 90° घुमाएं</button>
-      </div>
-
-      <!-- Preset Selector -->
-      <div class="control-group">
-        <label for="presetSelect" id="presetLabel" class="control-label">पोर्टल चुनें (Preset):</label>
-        <select id="presetSelect" class="form-select"></select>
-      </div>
-
-      <!-- Preset Metadata & Citation -->
-      <div id="presetInfo" class="preset-info-box">
-        <div class="info-row">
-          <span class="info-label" id="sourceAttrLabel">सत्यापित स्रोत:</span>
-          <span id="presetSource" class="info-val"></span>
+    <!-- ================= SINGLE IMAGE MODE ================= -->
+    <div id="singleModeView">
+      <!-- Step 1: Upload / Pick View -->
+      <section id="uploadSection" class="card upload-card">
+        <input type="file" id="fileInput" accept="image/*" class="visually-hidden">
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-labelledby="pickTitle pickSubtitle">
+          <div class="drop-icon">📷</div>
+          <h2 id="pickTitle" class="drop-title">फ़ोटो या हस्ताक्षर चुनें</h2>
+          <p id="pickSubtitle" class="drop-subtitle">फ़ाइल चुनने के लिए यहाँ टैप करें या खींचकर लाएं</p>
+          <span class="btn btn-primary" id="chooseFileBtn">फ़ाइल चुनें</span>
         </div>
-        <div class="info-row">
-          <span class="info-label" id="lastVerifiedLabel">अंतिम सत्यापन:</span>
-          <span id="presetVerifiedDate" class="info-val"></span>
-        </div>
-        <p id="presetNotes" class="preset-notes"></p>
-      </div>
+      </section>
 
-      <!-- Size Bounds Controls -->
-      <div class="size-bounds-grid">
-        <div class="input-field">
-          <label for="minSizeInput" id="minSizeLabel" class="field-label">न्यूनतम साइज़ (KB):</label>
-          <input type="number" id="minSizeInput" class="form-input" min="0" max="2000" step="1">
+      <!-- Step 2: Editor & Processing View (hidden until image loaded) -->
+      <section id="editorSection" class="card editor-card hidden">
+        <div class="section-toolbar">
+          <button id="changeImageBtn" class="btn btn-outline" type="button">दूसरी फ़ोटो चुनें</button>
+          <button id="rotateBtn" class="btn btn-secondary" type="button">↻ 90° घुमाएं</button>
         </div>
-        <div class="input-field">
-          <label for="maxSizeInput" id="maxSizeLabel" class="field-label">अधिकतम साइज़ (KB):</label>
-          <input type="number" id="maxSizeInput" class="form-input" min="1" max="5000" step="1">
-        </div>
-      </div>
 
-      <!-- Aspect Ratio / Crop Preset -->
-      <div class="control-group">
-        <label id="cropLabel" class="control-label">काटें (Crop / Aspect Ratio):</label>
-        <div class="ratio-pill-group" role="radiogroup">
-          <button type="button" class="ratio-pill active" data-ratio="passport" id="btnRatioPassport">पासपोर्ट (3.5:4.5)</button>
-          <button type="button" class="ratio-pill" data-ratio="signature" id="btnRatioSignature">हस्ताक्षर (2:1)</button>
-          <button type="button" class="ratio-pill" data-ratio="square" id="btnRatioSquare">चौकोर (1:1)</button>
-          <button type="button" class="ratio-pill" data-ratio="free" id="btnRatioFree">स्वतंत्र (Free)</button>
+        <!-- Preset Selector -->
+        <div class="control-group">
+          <label for="presetSelect" id="presetLabel" class="control-label">पोर्टल चुनें (Preset):</label>
+          <select id="presetSelect" class="form-select"></select>
         </div>
-      </div>
 
-      <!-- Preview Split Area -->
-      <div class="preview-grid">
-        <div class="preview-box">
-          <h3 id="originalLabel" class="preview-title">मूल फ़ोटो (Original):</h3>
-          <div class="img-container">
-            <img id="originalPreview" alt="Original preview">
+        <!-- Preset Metadata & Citation -->
+        <div id="presetInfo" class="preset-info-box">
+          <div class="info-row">
+            <span class="info-label" id="sourceAttrLabel">सत्यापित स्रोत:</span>
+            <span id="presetSource" class="info-val"></span>
           </div>
-          <div class="meta-tag" id="originalMeta">-- KB</div>
-        </div>
-
-        <div class="preview-box">
-          <h3 id="compressedLabel" class="preview-title">तैयार फ़ाइल (Result):</h3>
-          <div class="img-container">
-            <img id="resultPreview" alt="Processed result preview">
+          <div class="info-row">
+            <span class="info-label" id="lastVerifiedLabel">अंतिम सत्यापन:</span>
+            <span id="presetVerifiedDate" class="info-val"></span>
           </div>
-          <div class="meta-tag meta-result" id="resultMeta">-- KB</div>
+          <p id="presetNotes" class="preset-notes"></p>
         </div>
-      </div>
 
-      <!-- Status & Error Feedback -->
-      <div id="statusBadge" class="status-badge hidden"></div>
+        <!-- Size Bounds Controls -->
+        <div class="size-bounds-grid">
+          <div class="input-field">
+            <label for="minSizeInput" id="minSizeLabel" class="field-label">न्यूनतम साइज़ (KB):</label>
+            <input type="number" id="minSizeInput" class="form-input" min="0" max="2000" step="1">
+          </div>
+          <div class="input-field">
+            <label for="maxSizeInput" id="maxSizeLabel" class="field-label">अधिकतम साइज़ (KB):</label>
+            <input type="number" id="maxSizeInput" class="form-input" min="1" max="5000" step="1">
+          </div>
+        </div>
 
-      <!-- Legibility Warning Banner -->
-      <div id="legibilityWarning" class="alert-box alert-warning hidden">
-        <strong id="legibilityTitle">सावधानी: धुंधलापन की संभावना</strong>
-        <p id="legibilityText">साइज़ घटाने के कारण लिखावट या बारीक विवरण थोड़े हल्के हो सकते हैं। कृपया डाउनलोड करने से पहले स्पष्टता जांच लें।</p>
-      </div>
+        <!-- Aspect Ratio / Crop Preset -->
+        <div class="control-group">
+          <label id="cropLabel" class="control-label">काटें (Crop / Aspect Ratio):</label>
+          <div class="ratio-pill-group" role="radiogroup">
+            <button type="button" class="ratio-pill active" data-ratio="passport" id="btnRatioPassport">पासपोर्ट (3.5:4.5)</button>
+            <button type="button" class="ratio-pill" data-ratio="signature" id="btnRatioSignature">हस्ताक्षर (2:1)</button>
+            <button type="button" class="ratio-pill" data-ratio="square" id="btnRatioSquare">चौकोर (1:1)</button>
+            <button type="button" class="ratio-pill" data-ratio="free" id="btnRatioFree">स्वतंत्र (Free)</button>
+          </div>
+        </div>
 
-      <!-- Export Actions -->
-      <div class="action-buttons">
-        <button id="downloadBtn" class="btn btn-primary btn-large" type="button">सहेजें (Download)</button>
-        <button id="shareBtn" class="btn btn-accent btn-large" type="button">शेयर करें (WhatsApp)</button>
-      </div>
-    </section>
+        <!-- Preview Split Area -->
+        <div class="preview-grid">
+          <div class="preview-box">
+            <h3 id="originalLabel" class="preview-title">मूल फ़ोटो (Original):</h3>
+            <div class="img-container">
+              <img id="originalPreview" alt="Original preview">
+            </div>
+            <div class="meta-tag" id="originalMeta">-- KB</div>
+          </div>
+
+          <div class="preview-box">
+            <h3 id="compressedLabel" class="preview-title">तैयार फ़ाइल (Result):</h3>
+            <div class="img-container">
+              <img id="resultPreview" alt="Processed result preview">
+            </div>
+            <div class="meta-tag meta-result" id="resultMeta">-- KB</div>
+          </div>
+        </div>
+
+        <!-- Status & Error Feedback -->
+        <div id="statusBadge" class="status-badge hidden"></div>
+
+        <!-- Legibility Warning Banner -->
+        <div id="legibilityWarning" class="alert-box alert-warning hidden">
+          <strong id="legibilityTitle">सावधानी: धुंधलापन की संभावना</strong>
+          <p id="legibilityText">साइज़ घटाने के कारण लिखावट या बारीक विवरण थोड़े हल्के हो सकते हैं। कृपया डाउनलोड करने से पहले स्पष्टता जांच लें।</p>
+        </div>
+
+        <!-- Export Actions -->
+        <div class="action-buttons">
+          <button id="downloadBtn" class="btn btn-primary btn-large" type="button">सहेजें (Download)</button>
+          <button id="shareBtn" class="btn btn-accent btn-large" type="button">शेयर करें (WhatsApp)</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= MULTI-PAGE PDF MODE ================= -->
+    <div id="pdfModeView" class="hidden">
+      <section class="card">
+        <input type="file" id="pdfFileInput" accept="image/*" multiple class="visually-hidden">
+
+        <div class="control-group">
+          <label for="pdfTargetSize" id="pdfTargetSizeLabel" class="control-label">अधिकतम PDF साइज़ (KB):</label>
+          <select id="pdfTargetSize" class="form-select">
+            <option value="500">500 KB (सामान्य सरकारी पोर्टल)</option>
+            <option value="200">200 KB (ई-मित्र / SSO संलग्नक)</option>
+            <option value="1000">1000 KB (1 MB उच्च गुणवत्ता)</option>
+            <option value="100">100 KB (सख्त सीमा)</option>
+          </select>
+        </div>
+
+        <!-- Add page button & drop zone -->
+        <div id="pdfDropZone" class="drop-zone pdf-drop" tabindex="0" role="button">
+          <div class="drop-icon">📄</div>
+          <h2 id="pdfDropTitle" class="drop-title">दस्तावेज़ के पन्ने जोड़ें</h2>
+          <p class="drop-subtitle">एक या एक से अधिक फ़ोटो चुनें (मार्कशीट, प्रमाण-पत्र, आदि)</p>
+          <span class="btn btn-primary" id="pdfAddBtn">+ पृष्ठ जोड़ें</span>
+        </div>
+
+        <!-- Pages Thumbnail List -->
+        <div id="pdfPagesContainer" class="pdf-pages-container hidden">
+          <div class="pages-summary">
+            <span id="pageCountText" class="page-count-badge">0 पृष्ठ</span>
+            <button id="clearPdfPagesBtn" type="button" class="btn btn-outline btn-small">सभी हटाएं</button>
+          </div>
+          <div id="pdfThumbnails" class="thumbnails-grid"></div>
+        </div>
+
+        <!-- PDF Output Status & Actions -->
+        <div id="pdfStatusBadge" class="status-badge hidden"></div>
+
+        <div class="action-buttons" style="margin-top: 14px;">
+          <button id="downloadPdfBtn" class="btn btn-primary btn-large" type="button" disabled>PDF सहेजें (Download)</button>
+          <button id="sharePdfBtn" class="btn btn-accent btn-large" type="button" disabled>PDF शेयर करें (WhatsApp)</button>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="app-footer">

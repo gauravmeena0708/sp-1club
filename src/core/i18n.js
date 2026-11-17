@@ -8,6 +8,8 @@ export const STRINGS = {
     appTitle: 'कागज़-सुधार (DocShrink)',
     tagline: 'सरकारी फॉर्म व परीक्षा पोर्टल हेतु फ़ोटो और हस्ताक्षर का साइज़ सही करें',
     offlineBadge: '100% ऑफ़लाइन — आपका डेटा आपके फ़ोन में सुरक्षित है',
+    modeSingle: 'फ़ोटो / हस्ताक्षर',
+    modePdf: 'दस्तावेज़ से PDF',
     pickImageTitle: 'फ़ोटो या हस्ताक्षर चुनें',
     pickImageSubtitle: 'फ़ाइल चुनने के लिए यहाँ टैप करें या खींचकर लाएं',
     changeImage: 'दूसरी फ़ोटो चुनें',
@@ -39,12 +41,20 @@ export const STRINGS = {
     lastVerified: 'अंतिम सत्यापन:',
     unitsKB: 'KB',
     unitsBytes: 'bytes',
-    pixels: 'px'
+    pixels: 'px',
+    addPageBtn: '+ अगला पृष्ठ जोड़ें',
+    pageCountLabel: 'कुल पृष्ठ:',
+    pdfTargetSizeLabel: 'अधिकतम PDF साइज़ (KB):',
+    downloadPdfBtn: 'PDF सहेजें (Download PDF)',
+    sharePdfBtn: 'PDF शेयर करें (WhatsApp)',
+    pdfReadyBadge: 'PDF तैयार है'
   },
   en: {
     appTitle: 'DocShrink (कागज़-सुधार)',
     tagline: 'Resize and compress photo & signature for Indian government & exam portals',
     offlineBadge: '100% Offline — Your documents never leave your phone',
+    modeSingle: 'Photo / Signature',
+    modePdf: 'Document to PDF',
     pickImageTitle: 'Choose Photo or Signature',
     pickImageSubtitle: 'Tap here or drag & drop an image',
     changeImage: 'Choose Different Image',
@@ -76,7 +86,13 @@ export const STRINGS = {
     lastVerified: 'Last Verified:',
     unitsKB: 'KB',
     unitsBytes: 'bytes',
-    pixels: 'px'
+    pixels: 'px',
+    addPageBtn: '+ Add Next Page',
+    pageCountLabel: 'Total Pages:',
+    pdfTargetSizeLabel: 'Max PDF Size (KB):',
+    downloadPdfBtn: 'Save PDF (Download)',
+    sharePdfBtn: 'Share PDF (WhatsApp)',
+    pdfReadyBadge: 'PDF is ready'
   }
 };
 
