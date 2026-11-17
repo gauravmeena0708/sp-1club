@@ -3,7 +3,7 @@
  * Precaches all static assets on install and serves cache-first.
  */
 
-const CACHE_NAME = 'docshrink-v1';
+const CACHE_NAME = 'r1club-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -13,8 +13,9 @@ const PRECACHE_URLS = [
   './core/constants.js',
   './core/presets.js',
   './core/compressor.js',
-  './core/i18n.js',
-  './core/pdf.js'
+  './core/pdf.js',
+  './core/byaj_calc.js',
+  './core/i18n.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -38,7 +39,6 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Offline-first: check cache, fall back to network
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {

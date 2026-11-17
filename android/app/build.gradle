@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'club.one.docshrink'
+    compileSdk 36
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'club.one.docshrink'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main.assets.srcDir layout.buildDirectory.dir('generated/docshrinkAssets')
+    }
+}
+
+// Automatically sync web assets from ../src into the APK assets folder
+def syncDocShrinkAssets = tasks.register('syncDocShrinkAssets', Sync) {
+    from(file("${rootProject.projectDir.parentFile}/src"))
+    into layout.buildDirectory.dir('generated/docshrinkAssets')
+}
+
+tasks.named('preBuild').configure {
+    dependsOn syncDocShrinkAssets
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+}

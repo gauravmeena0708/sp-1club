@@ -1,66 +1,56 @@
-# ₹1 Club (एक रुपया क्लब) — DocShrink (कागज़-सुधार)
+# ₹1 Club (एक रुपया क्लब) — Rural Android Utilities
 
-An offline-first, private image sizing and compression utility for Indian government, education, and recruitment exam portals (SSC, Rajasthan SSO/e-Mitra, UPSSSC, state public service commissions).
-
-Part of the **₹1 Club** suite: lightweight, hyper-affordable utilities designed for rural India with zero tracking, no mandatory cloud accounts, and immediate offline availability.
+A collection of lightweight, 100% offline utilities designed for rural and semi-urban India. Every tool runs directly on-device with zero tracking, no user accounts, and no paid cloud dependencies.
 
 ---
 
-## Features
+## Utilities Included
 
-- **100% Offline**: All image processing, cropping, and compression runs directly on-device using client-side HTML5 Canvas. No image data is ever uploaded or transmitted across a network.
-- **Strict Byte Bounds**: Target file sizes are enforced using binary units ($1\text{ KB} = 1024\text{ bytes}$). Output byte sizes are verified post-generation.
-- **Verified Portal Presets**:
-  - Staff Selection Commission (SSC) — Photo (20–50 KB, 3.5×4.5 cm)
-  - Staff Selection Commission (SSC) — Signature (10–20 KB, 4.0×2.0 cm)
-  - Rajasthan SSO / e-Mitra — Photo (50–100 KB, 3.5×4.5 cm)
-  - Rajasthan SSO / e-Mitra — Signature (20–50 KB, 2:1)
-  - Uttar Pradesh UPSSSC — Photo (20–50 KB, 3.5×4.5 cm)
-  - Custom / Manual Bounds Mode
-- **Aspect Ratio Locking & Rotation**: 1-tap standard crop ratios (Passport 3.5:4.5, Signature 2:1, Square 1:1, Free) and 90° image rotation for camera orientation fixes.
-- **Legibility Protection**: Warns the user if aggressive downsampling or heavy compression degrades fine text or signature lines.
-- **Direct Save & WhatsApp Share**: Direct file download or 1-tap native sharing via Android Web Share API (`navigator.share`).
-- **Bilingual Interface**: Native Hindi (हिंदी) first with instant English toggle.
+### 1. DocShrink (कागज़-सुधार)
+- **Photo & Signature Resizing**: Compress passport photos and signatures to exact portal requirements ($1\text{ KB} = 1024\text{ bytes}$).
+- **Dated Portal Presets**: SSC (Photo 20–50 KB, Sign 10–20 KB), Rajasthan SSO/e-Mitra (Photo 50–100 KB, Sign 20–50 KB), UPSSSC, and Custom bounds.
+- **Aspect Ratio Locking**: 3.5:4.5 (Passport), 2:1 (Signature), 1:1, Freeform.
+- **Multi-Page Document to PDF**: Merge multiple certificate/document photos into a single PDF under portal limits (200 KB, 500 KB, 1000 KB) with zero external PDF dependencies.
+- **Legibility Warning**: Alerts users if aggressive downsampling obscures fine signature or text details.
+
+### 2. ByajKhata (ब्याज-खाता)
+- **Deterministic Monetary Math**: All arithmetic computed authoritatively in integer **paise** ($1\text{ Rupee} = 100\text{ paise}$).
+- **Day-Count Conventions**:
+  - `MONTHLY_DESI`: Traditional village monthly interest (सैकड़ा / प्रतिमाह दर: completed months + remaining days/30).
+  - `ACTUAL_365`: Exact calendar days / 365.
+  - `THIRTY_360`: 30-day month convention.
+- **Repayment Allocation**:
+  - `INTEREST_FIRST` (पहिले ब्याज फिर मूलधन)
+  - `PRINCIPAL_FIRST` (पहिले मूलधन फिर ब्याज)
+- **Audit Ledger & WhatsApp Receipt**: Full chronological transaction ledger showing exact principal, interest accruals, repayments, and remaining balance.
 
 ---
 
-## Directory Structure
+## Android App Wrapper (`android/`)
 
-```text
-sp-1club/
-├── README.md               # Project documentation and architectural overview
-├── STATUS.md               # Continuous handoff & test status ledger
-├── package.json            # Node.js project definition & scripts
-├── src/                    # Source files
-│   ├── index.html          # Standalone responsive UI
-│   ├── style.css           # High-contrast mobile-first stylesheet
-│   ├── app.js              # UI controller & Canvas rendering adapter
-│   └── core/
-│       ├── constants.js    # Binary byte constants (1 KB = 1024 bytes) & bounds
-│       ├── presets.js      # Dated, source-annotated recruitment portal presets
-│       ├── compressor.js   # Deterministic constraint validation & compression engine
-│       └── i18n.js         # Complete Hindi/English bilingual dictionaries
-├── tests/                  # Automated test suite
-│   ├── compressor.test.js  # Math, aspect ratio, convergence & edge-case unit tests
-│   ├── presets.test.js     # Schema and byte bounds validation tests
-│   ├── i18n.test.js        # Bilingual dictionary parity tests
-│   └── fixtures/           # Synthetic test data specs
-└── scripts/
-    └── serve.js            # Zero-dependency local preview server
+The repository includes a complete offline native Android project in [android/](android/):
+- **Namespace**: `club.one.docshrink`
+- **Zero Network Permissions**: Enforces `setBlockNetworkLoads(true)` in WebView.
+- **Photo Picker Integration**: `WebChromeClient.onShowFileChooser` bridges HTML file inputs to the Android system picker (`ACTION_GET_CONTENT`).
+- **Edge-to-Edge Insets**: Modern Android 15+ display cutout & back gesture support.
+
+To build the APK:
+```sh
+cd android && ./gradlew assembleDebug
 ```
 
 ---
 
-## Running the Application
+## Running Locally
 
-### 1. Run Automated Unit Tests
+### Automated Test Suite
 ```sh
 npm test
 ```
-All tests execute through Node.js native test runner (`node:test`) with zero external dependencies.
+Runs 27 automated unit tests covering constraint bounds, aspect ratio cropping, PDF binary generation, and financial interest ledger algorithms.
 
-### 2. Launch Local Offline Preview Server
+### Preview Server
 ```sh
 npm start
 ```
-Open [http://localhost:8080](http://localhost:8080) on your desktop browser, or access via local Wi-Fi / USB reverse tethering on an Android mobile device.
+Starts local server with dynamic port fallback (defaults to `http://localhost:3000`).

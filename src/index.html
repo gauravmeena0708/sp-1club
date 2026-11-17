@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#15803d">
-  <meta name="description" content="₹1 Club DocShrink — Offline Photo, Signature and Document PDF Sizer">
-  <title>कागज़-सुधार (DocShrink) — ₹1 Club</title>
+  <meta name="description" content="₹1 Club — Offline Photo, Signature, PDF Sizer and Interest Ledger">
+  <title>₹1 Club (एक रुपया क्लब)</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,7 +14,7 @@
     <div class="header-content">
       <div class="brand">
         <span class="badge-r1">₹1 Club</span>
-        <h1 id="appTitle">कागज़-सुधार (DocShrink)</h1>
+        <h1 id="appTitle">₹1 Club (एक रुपया क्लब)</h1>
       </div>
       <div class="header-actions">
         <button id="langToggleBtn" class="btn-lang" type="button" aria-label="Switch Language">English</button>
@@ -27,15 +27,15 @@
 
     <!-- Mode Switcher -->
     <nav class="mode-nav">
-      <button type="button" id="tabSingle" class="tab-btn active">फ़ोटो / हस्ताक्षर</button>
-      <button type="button" id="tabPdf" class="tab-btn">दस्तावेज़ से PDF</button>
+      <button type="button" id="tabSingle" class="tab-btn active">कागज़-सुधार</button>
+      <button type="button" id="tabPdf" class="tab-btn">दस्तावेज़ PDF</button>
+      <button type="button" id="tabByaj" class="tab-btn">ब्याज-खाता</button>
     </nav>
   </header>
 
   <main class="app-main">
     <!-- ================= SINGLE IMAGE MODE ================= -->
     <div id="singleModeView">
-      <!-- Step 1: Upload / Pick View -->
       <section id="uploadSection" class="card upload-card">
         <input type="file" id="fileInput" accept="image/*" class="visually-hidden">
         <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-labelledby="pickTitle pickSubtitle">
@@ -46,20 +46,17 @@
         </div>
       </section>
 
-      <!-- Step 2: Editor & Processing View (hidden until image loaded) -->
       <section id="editorSection" class="card editor-card hidden">
         <div class="section-toolbar">
           <button id="changeImageBtn" class="btn btn-outline" type="button">दूसरी फ़ोटो चुनें</button>
           <button id="rotateBtn" class="btn btn-secondary" type="button">↻ 90° घुमाएं</button>
         </div>
 
-        <!-- Preset Selector -->
         <div class="control-group">
           <label for="presetSelect" id="presetLabel" class="control-label">पोर्टल चुनें (Preset):</label>
           <select id="presetSelect" class="form-select"></select>
         </div>
 
-        <!-- Preset Metadata & Citation -->
         <div id="presetInfo" class="preset-info-box">
           <div class="info-row">
             <span class="info-label" id="sourceAttrLabel">सत्यापित स्रोत:</span>
@@ -72,7 +69,6 @@
           <p id="presetNotes" class="preset-notes"></p>
         </div>
 
-        <!-- Size Bounds Controls -->
         <div class="size-bounds-grid">
           <div class="input-field">
             <label for="minSizeInput" id="minSizeLabel" class="field-label">न्यूनतम साइज़ (KB):</label>
@@ -84,7 +80,6 @@
           </div>
         </div>
 
-        <!-- Aspect Ratio / Crop Preset -->
         <div class="control-group">
           <label id="cropLabel" class="control-label">काटें (Crop / Aspect Ratio):</label>
           <div class="ratio-pill-group" role="radiogroup">
@@ -95,7 +90,6 @@
           </div>
         </div>
 
-        <!-- Preview Split Area -->
         <div class="preview-grid">
           <div class="preview-box">
             <h3 id="originalLabel" class="preview-title">मूल फ़ोटो (Original):</h3>
@@ -114,16 +108,13 @@
           </div>
         </div>
 
-        <!-- Status & Error Feedback -->
         <div id="statusBadge" class="status-badge hidden"></div>
 
-        <!-- Legibility Warning Banner -->
         <div id="legibilityWarning" class="alert-box alert-warning hidden">
           <strong id="legibilityTitle">सावधानी: धुंधलापन की संभावना</strong>
           <p id="legibilityText">साइज़ घटाने के कारण लिखावट या बारीक विवरण थोड़े हल्के हो सकते हैं। कृपया डाउनलोड करने से पहले स्पष्टता जांच लें।</p>
         </div>
 
-        <!-- Export Actions -->
         <div class="action-buttons">
           <button id="downloadBtn" class="btn btn-primary btn-large" type="button">सहेजें (Download)</button>
           <button id="shareBtn" class="btn btn-accent btn-large" type="button">शेयर करें (WhatsApp)</button>
@@ -146,7 +137,6 @@
           </select>
         </div>
 
-        <!-- Add page button & drop zone -->
         <div id="pdfDropZone" class="drop-zone pdf-drop" tabindex="0" role="button">
           <div class="drop-icon">📄</div>
           <h2 id="pdfDropTitle" class="drop-title">दस्तावेज़ के पन्ने जोड़ें</h2>
@@ -154,7 +144,6 @@
           <span class="btn btn-primary" id="pdfAddBtn">+ पृष्ठ जोड़ें</span>
         </div>
 
-        <!-- Pages Thumbnail List -->
         <div id="pdfPagesContainer" class="pdf-pages-container hidden">
           <div class="pages-summary">
             <span id="pageCountText" class="page-count-badge">0 पृष्ठ</span>
@@ -163,12 +152,132 @@
           <div id="pdfThumbnails" class="thumbnails-grid"></div>
         </div>
 
-        <!-- PDF Output Status & Actions -->
         <div id="pdfStatusBadge" class="status-badge hidden"></div>
 
         <div class="action-buttons" style="margin-top: 14px;">
           <button id="downloadPdfBtn" class="btn btn-primary btn-large" type="button" disabled>PDF सहेजें (Download)</button>
           <button id="sharePdfBtn" class="btn btn-accent btn-large" type="button" disabled>PDF शेयर करें (WhatsApp)</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= BYAJKHATA MODE ================= -->
+    <div id="byajModeView" class="hidden">
+      <section class="card">
+        <h2 id="byajHeaderTitle" class="drop-title" style="margin-bottom: 4px;">ब्याज-खाता (ByajKhata)</h2>
+        <p id="byajHeaderSubtitle" class="drop-subtitle" style="margin-bottom: 16px;">पारदर्शी ग्रामीण ऋण व ब्याज गणना</p>
+
+        <!-- Loan Input Fields -->
+        <div class="size-bounds-grid">
+          <div class="input-field">
+            <label for="byajPrincipal" id="principalLabel" class="field-label">मूलधन (₹ Principal):</label>
+            <input type="number" id="byajPrincipal" class="form-input" min="1" step="100" placeholder="50000" value="50000">
+          </div>
+          <div class="input-field">
+            <label for="byajRate" id="rateLabel" class="field-label">ब्याज दर (Rate):</label>
+            <input type="number" id="byajRate" class="form-input" min="0" step="0.05" placeholder="1.5" value="1.5">
+          </div>
+        </div>
+
+        <div class="size-bounds-grid">
+          <div class="input-field">
+            <label for="byajRatePeriod" id="rateUnitLabel" class="field-label">दर का प्रकार:</label>
+            <select id="byajRatePeriod" class="form-select">
+              <option value="PER_MONTH">प्रतिमाह (सैकड़ा / % per month)</option>
+              <option value="PER_YEAR">वार्षिक (% per annum)</option>
+            </select>
+          </div>
+          <div class="input-field">
+            <label for="byajDayCount" id="dayCountLabel" class="field-label">दिन गणना नियम:</label>
+            <select id="byajDayCount" class="form-select">
+              <option value="MONTHLY_DESI">देसी मासिक नियम (Months + days/30)</option>
+              <option value="ACTUAL_365">वास्तविक दिन (Actual / 365)</option>
+              <option value="THIRTY_360">30-दिन नियम (30 / 360)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="size-bounds-grid">
+          <div class="input-field">
+            <label for="byajStartDate" id="startDateLabel" class="field-label">ऋण दिनांक (Start Date):</label>
+            <input type="date" id="byajStartDate" class="form-input" value="2025-01-01">
+          </div>
+          <div class="input-field">
+            <label for="byajAsOfDate" id="asOfDateLabel" class="field-label">हिसाब दिनांक (As-of Date):</label>
+            <input type="date" id="byajAsOfDate" class="form-input">
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="byajAllocation" id="allocationLabel" class="control-label">भुगतान समायोजन नियम:</label>
+          <select id="byajAllocation" class="form-select">
+            <option value="INTEREST_FIRST">पहिले ब्याज फिर मूलधन (Interest First - मानक नियम)</option>
+            <option value="PRINCIPAL_FIRST">पहिले मूलधन फिर ब्याज (Principal First)</option>
+          </select>
+        </div>
+
+        <!-- Repayments Section -->
+        <div class="control-group">
+          <div class="pages-summary">
+            <label id="repaymentsTitle" class="control-label" style="margin-bottom:0;">किस्त व भुगतान विवरण:</label>
+            <button type="button" id="addRepaymentBtn" class="btn btn-outline btn-small">+ भुगतान जोड़ें</button>
+          </div>
+          <div id="repaymentsList" class="repayments-list">
+            <!-- Dynamic repayment rows -->
+          </div>
+        </div>
+
+        <!-- Calculate Button -->
+        <button type="button" id="calcByajBtn" class="btn btn-primary btn-large" style="width: 100%; margin-top: 10px;">हिसाब निकालें (Calculate)</button>
+
+        <!-- Ledger Statement Output -->
+        <div id="byajResultBox" class="byaj-result-box hidden">
+          <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border);">
+
+          <div class="summary-cards-grid">
+            <div class="summary-card total-card">
+              <span id="totalOutstandingLabel" class="card-label">कुल देय राशि</span>
+              <span id="byajTotalOutstanding" class="card-val">₹0.00</span>
+            </div>
+            <div class="summary-card">
+              <span id="remainingPrincipalLabel" class="card-label">शेष मूलधन</span>
+              <span id="byajRemainingPrincipal" class="card-val">₹0.00</span>
+            </div>
+            <div class="summary-card">
+              <span id="unpaidInterestLabel" class="card-label">उपार्जित ब्याज</span>
+              <span id="byajUnpaidInterest" class="card-val">₹0.00</span>
+            </div>
+            <div class="summary-card">
+              <span id="totalRepaidLabel" class="card-label">कुल चुकाया गया</span>
+              <span id="byajTotalRepaid" class="card-val">₹0.00</span>
+            </div>
+          </div>
+
+          <!-- Transaction Audit Table -->
+          <h3 style="font-size: 0.95rem; margin: 16px 0 8px;">लेनदेन बही (Audit Ledger):</h3>
+          <div class="table-responsive">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>दिनांक</th>
+                  <th>विवरण</th>
+                  <th>राशि</th>
+                  <th>शेष मूलधन</th>
+                  <th>कुल बकाया</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Disclaimer Notice -->
+          <div class="preset-info-box" style="margin-top: 14px;">
+            <p id="byajDisclaimerText" class="preset-notes"></p>
+          </div>
+
+          <div class="action-buttons" style="margin-top: 14px;">
+            <button id="shareReceiptBtn" class="btn btn-accent btn-large" type="button">हिसाब पर्ची शेयर करें (WhatsApp)</button>
+          </div>
         </div>
       </section>
     </div>

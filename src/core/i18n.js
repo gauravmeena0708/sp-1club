@@ -5,11 +5,14 @@
 
 export const STRINGS = {
   hi: {
-    appTitle: 'कागज़-सुधार (DocShrink)',
-    tagline: 'सरकारी फॉर्म व परीक्षा पोर्टल हेतु फ़ोटो और हस्ताक्षर का साइज़ सही करें',
+    appTitle: '₹1 Club (एक रुपया क्लब)',
+    tagline: 'ग्रामीण भारत हेतु सरल, उपयोगी व स्वावलंबी टूल्स',
     offlineBadge: '100% ऑफ़लाइन — आपका डेटा आपके फ़ोन में सुरक्षित है',
-    modeSingle: 'फ़ोटो / हस्ताक्षर',
-    modePdf: 'दस्तावेज़ से PDF',
+    modeSingle: 'कागज़-सुधार',
+    modePdf: 'दस्तावेज़ PDF',
+    modeByaj: 'ब्याज-खाता',
+
+    // DocShrink Strings
     pickImageTitle: 'फ़ोटो या हस्ताक्षर चुनें',
     pickImageSubtitle: 'फ़ाइल चुनने के लिए यहाँ टैप करें या खींचकर लाएं',
     changeImage: 'दूसरी फ़ोटो चुनें',
@@ -47,14 +50,44 @@ export const STRINGS = {
     pdfTargetSizeLabel: 'अधिकतम PDF साइज़ (KB):',
     downloadPdfBtn: 'PDF सहेजें (Download PDF)',
     sharePdfBtn: 'PDF शेयर करें (WhatsApp)',
-    pdfReadyBadge: 'PDF तैयार है'
+    pdfReadyBadge: 'PDF तैयार है',
+
+    // ByajKhata Strings
+    byajTitle: 'ब्याज-खाता (ByajKhata)',
+    byajSubtitle: 'पारदर्शी ग्रामीण ऋण व ब्याज गणना (पहिले ब्याज / मूलधन नियम सहित)',
+    principalLabel: 'मूलधन (₹ Principal):',
+    startDateLabel: 'ऋण दिनांक (Start Date):',
+    asOfDateLabel: 'हिसाब दिनांक (As-of Date):',
+    rateLabel: 'ब्याज दर (Rate):',
+    rateUnitLabel: 'दर का प्रकार:',
+    ratePerMonth: 'प्रतिमाह (सैकड़ा / % per month)',
+    ratePerYear: 'वार्षिक (% per annum)',
+    dayCountLabel: 'दिन गणना नियम (Day Count):',
+    dayCountDesi: 'देसी मासिक नियम (Completed months + days/30)',
+    dayCountActual365: 'वास्तविक दिन (Actual / 365)',
+    dayCountThirty360: '30-दिन नियम (30 / 360)',
+    allocationLabel: 'भुगतान समायोजन नियम (Repayment Allocation):',
+    allocInterestFirst: 'पहिले ब्याज फिर मूलधन (Interest First - सामान्य नियम)',
+    allocPrincipalFirst: 'पहिले मूलधन फिर ब्याज (Principal First)',
+    repaymentsTitle: 'किस्त व भुगतान विवरण (Repayments):',
+    addRepaymentBtn: '+ भुगतान जोड़ें',
+    calcByajBtn: 'हिसाब निकालें (Calculate)',
+    totalOutstanding: 'कुल देय राशि (Total Outstanding):',
+    remainingPrincipal: 'शेष मूलधन (Remaining Principal):',
+    unpaidInterest: 'उपार्जित ब्याज (Unpaid Interest):',
+    totalRepaid: 'कुल भुगतान (Total Repaid):',
+    shareReceiptBtn: 'हिसाब पर्ची शेयर करें (WhatsApp)',
+    byajDisclaimer: 'सूचना: यह गणना आपसी समझ व जांच हेतु एक सहायक उपकरण है। यह किसी ऋण वसूली या कानूनी विवाद का अंतिम प्रमाण नहीं है।'
   },
   en: {
-    appTitle: 'DocShrink (कागज़-सुधार)',
-    tagline: 'Resize and compress photo & signature for Indian government & exam portals',
-    offlineBadge: '100% Offline — Your documents never leave your phone',
-    modeSingle: 'Photo / Signature',
-    modePdf: 'Document to PDF',
+    appTitle: '₹1 Club (एक रुपया क्लब)',
+    tagline: 'Simple, offline utilities for rural India',
+    offlineBadge: '100% Offline — Your data never leaves your phone',
+    modeSingle: 'DocShrink',
+    modePdf: 'Document PDF',
+    modeByaj: 'ByajKhata',
+
+    // DocShrink Strings
     pickImageTitle: 'Choose Photo or Signature',
     pickImageSubtitle: 'Tap here or drag & drop an image',
     changeImage: 'Choose Different Image',
@@ -92,7 +125,34 @@ export const STRINGS = {
     pdfTargetSizeLabel: 'Max PDF Size (KB):',
     downloadPdfBtn: 'Save PDF (Download)',
     sharePdfBtn: 'Share PDF (WhatsApp)',
-    pdfReadyBadge: 'PDF is ready'
+    pdfReadyBadge: 'PDF is ready',
+
+    // ByajKhata Strings
+    byajTitle: 'ByajKhata (ब्याज-खाता)',
+    byajSubtitle: 'Transparent rural loan & interest calculations with explicit allocation rules',
+    principalLabel: 'Principal (₹):',
+    startDateLabel: 'Loan Date (Start Date):',
+    asOfDateLabel: 'Calculation Date (As-of Date):',
+    rateLabel: 'Interest Rate:',
+    rateUnitLabel: 'Rate Frequency:',
+    ratePerMonth: 'Per Month (सैकड़ा / % monthly)',
+    ratePerYear: 'Per Annum (% yearly)',
+    dayCountLabel: 'Day Count Convention:',
+    dayCountDesi: 'Desi Monthly (Months + days/30)',
+    dayCountActual365: 'Actual Days / 365',
+    dayCountThirty360: '30-Day Month (30 / 360)',
+    allocationLabel: 'Repayment Allocation Policy:',
+    allocInterestFirst: 'Interest First, then Principal (Standard rule)',
+    allocPrincipalFirst: 'Principal First, then Interest',
+    repaymentsTitle: 'Repayments & Installments:',
+    addRepaymentBtn: '+ Add Repayment',
+    calcByajBtn: 'Calculate Ledger',
+    totalOutstanding: 'Total Outstanding:',
+    remainingPrincipal: 'Remaining Principal:',
+    unpaidInterest: 'Unpaid Interest:',
+    totalRepaid: 'Total Repaid:',
+    shareReceiptBtn: 'Share Statement (WhatsApp)',
+    byajDisclaimer: 'Notice: This tool is a calculation aid for mutual transparency. It does not constitute legal proof of enforceable debt.'
   }
 };
 

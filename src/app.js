@@ -1,21 +1,32 @@
 /**
- * DocShrink UI Controller
- * Orchestrates offline image loading, aspect ratio cropping, deterministic compression,
- * multi-page PDF generation, postcondition validation, and direct local saving/sharing.
+ * ₹1 Club Main UI Controller
+ * Orchestrates DocShrink (Single Image & Multi-Page PDF) and ByajKhata (Interest Ledger).
  */
 
 import { BYTES_PER_KB, COMPRESSION_STATUS } from './core/constants.js';
 import { PORTAL_PRESETS, getPresetById } from './core/presets.js';
 import { calculateCropBox, findOptimalEncoding, checkLegibilityWarning } from './core/compressor.js';
 import { createPdfFromImages } from './core/pdf.js';
+import {
+  calculateByajLedger,
+  paiseToRupees,
+  rupeesToPaise,
+  DAY_COUNT,
+  ALLOCATION,
+  RATE_PERIOD
+} from './core/byaj_calc.js';
 import { setLang, getLang, t, STRINGS } from './core/i18n.js';
 
-// DOM References - Single Mode
+// Navigation Elements
 const tabSingle = document.getElementById('tabSingle');
 const tabPdf = document.getElementById('tabPdf');
+const tabByaj = document.getElementById('tabByaj');
 const singleModeView = document.getElementById('singleModeView');
 const pdfModeView = document.getElementById('pdfModeView');
+const byajModeView = document.getElementById('byajModeView');
+const langToggleBtn = document.getElementById('langToggleBtn');
 
+// DocShrink Single Mode Elements
 const fileInput = document.getElementById('fileInput');
 const dropZone = document.getElementById('dropZone');
 const uploadSection = document.getElementById('uploadSection');
@@ -38,9 +49,8 @@ const statusBadge = document.getElementById('statusBadge');
 const legibilityWarning = document.getElementById('legibilityWarning');
 const downloadBtn = document.getElementById('downloadBtn');
 const shareBtn = document.getElementById('shareBtn');
-const langToggleBtn = document.getElementById('langToggleBtn');
 
-// DOM References - PDF Mode
+// DocShrink PDF Mode Elements
 const pdfFileInput = document.getElementById('pdfFileInput');
 const pdfDropZone = document.getElementById('pdfDropZone');
 const pdfAddBtn = document.getElementById('pdfAddBtn');
@@ -53,19 +63,40 @@ const pdfStatusBadge = document.getElementById('pdfStatusBadge');
 const downloadPdfBtn = document.getElementById('downloadPdfBtn');
 const sharePdfBtn = document.getElementById('sharePdfBtn');
 
-// State - Single Mode
-let rawImage = null; // HTMLImageElement
-let rawFile = null;  // File object
+// ByajKhata Elements
+const byajPrincipal = document.getElementById('byajPrincipal');
+const byajRate = document.getElementById('byajRate');
+const byajRatePeriod = document.getElementById('byajRatePeriod');
+const byajDayCount = document.getElementById('byajDayCount');
+const byajStartDate = document.getElementById('byajStartDate');
+const byajAsOfDate = document.getElementById('byajAsOfDate');
+const byajAllocation = document.getElementById('byajAllocation');
+const addRepaymentBtn = document.getElementById('addRepaymentBtn');
+const repaymentsList = document.getElementById('repaymentsList');
+const calcByajBtn = document.getElementById('calcByajBtn');
+const byajResultBox = document.getElementById('byajResultBox');
+const byajTotalOutstanding = document.getElementById('byajTotalOutstanding');
+const byajRemainingPrincipal = document.getElementById('byajRemainingPrincipal');
+const byajUnpaidInterest = document.getElementById('byajUnpaidInterest');
+const byajTotalRepaid = document.getElementById('byajTotalRepaid');
+const ledgerTableBody = document.getElementById('ledgerTableBody');
+const byajDisclaimerText = document.getElementById('byajDisclaimerText');
+const shareReceiptBtn = document.getElementById('shareReceiptBtn');
+
+// State
+let rawImage = null;
+let rawFile = null;
 let rotationDegrees = 0;
-let currentAspectRatio = 3.5 / 4.5; // Default passport
+let currentAspectRatio = 3.5 / 4.5;
 let currentPresetId = 'ssc_photo';
 let currentProcessedBlob = null;
 let currentProcessedUrl = null;
 
-// State - PDF Mode
-let pdfPages = []; // Array<{ file, img, dataUrl, compressedBytes, width, height }>
+let pdfPages = [];
 let currentPdfBlob = null;
 let currentPdfUrl = null;
+
+let lastByajResult = null;
 
 // -------------------------------------------------------------
 // PWA Service Worker Registration
@@ -82,24 +113,31 @@ if ('serviceWorker' in navigator) {
 // Mode Switching
 // -------------------------------------------------------------
 function switchMode(mode) {
+  tabSingle.classList.remove('active');
+  tabPdf.classList.remove('active');
+  tabByaj.classList.remove('active');
+  singleModeView.classList.add('hidden');
+  pdfModeView.classList.add('hidden');
+  byajModeView.classList.add('hidden');
+
   if (mode === 'single') {
     tabSingle.classList.add('active');
-    tabPdf.classList.remove('active');
     singleModeView.classList.remove('hidden');
-    pdfModeView.classList.add('hidden');
-  } else {
+  } else if (mode === 'pdf') {
     tabPdf.classList.add('active');
-    tabSingle.classList.remove('active');
     pdfModeView.classList.remove('hidden');
-    singleModeView.classList.add('hidden');
+  } else if (mode === 'byaj') {
+    tabByaj.classList.add('active');
+    byajModeView.classList.remove('hidden');
   }
 }
 
 tabSingle.addEventListener('click', () => switchMode('single'));
 tabPdf.addEventListener('click', () => switchMode('pdf'));
+tabByaj.addEventListener('click', () => switchMode('byaj'));
 
 // -------------------------------------------------------------
-// Single Image: Presets & Controls
+// DocShrink: Single Mode
 // -------------------------------------------------------------
 function populatePresets() {
   presetSelect.innerHTML = '';
@@ -158,9 +196,6 @@ function updateRatioPillHighlight() {
   });
 }
 
-// -------------------------------------------------------------
-// Single Image: Processing Core
-// -------------------------------------------------------------
 function handleFile(file) {
   if (!file || !file.type.startsWith('image/')) {
     alert('कृपया कोई फ़ोटो या तस्वीर चुनें (Please select an image file).');
@@ -256,9 +291,7 @@ async function processCurrentImage() {
       const result = outcome.result;
       currentProcessedBlob = result.blob;
 
-      if (currentProcessedUrl) {
-        URL.revokeObjectURL(currentProcessedUrl);
-      }
+      if (currentProcessedUrl) URL.revokeObjectURL(currentProcessedUrl);
       currentProcessedUrl = URL.createObjectURL(result.blob);
       resultPreview.src = currentProcessedUrl;
 
@@ -331,11 +364,10 @@ async function shareResult() {
 }
 
 // -------------------------------------------------------------
-// Multi-Page PDF Mode Core
+// DocShrink: PDF Mode
 // -------------------------------------------------------------
 function handlePdfFiles(fileList) {
   if (!fileList || fileList.length === 0) return;
-
   const imageFiles = Array.from(fileList).filter(f => f.type.startsWith('image/'));
   if (imageFiles.length === 0) {
     alert('कृपया केवल छवि (फ़ोटो) फ़ाइलें चुनें।');
@@ -378,7 +410,7 @@ function renderPdfPages() {
   }
 
   pdfPagesContainer.classList.remove('hidden');
-  pageCountText.textContent = `${pdfPages.length} ${t('unitsKB') === 'KB' && getLang() === 'hi' ? 'पृष्ठ' : 'pages'}`;
+  pageCountText.textContent = `${pdfPages.length} ${getLang() === 'hi' ? 'पृष्ठ' : 'pages'}`;
 
   pdfPages.forEach((page, index) => {
     const card = document.createElement('div');
@@ -419,17 +451,13 @@ async function buildPdfDocument() {
 
   const targetMaxKB = parseInt(pdfTargetSize.value, 10) || 500;
   const targetMaxBytes = targetMaxKB * BYTES_PER_KB;
-
-  // Allocate per-page byte budget (reserving ~15% overhead for PDF headers/cross-references)
   const totalBudget = targetMaxBytes * 0.85;
   const perPageBudget = Math.max(15 * BYTES_PER_KB, Math.floor(totalBudget / pdfPages.length));
 
   const encodedPages = [];
 
   for (const page of pdfPages) {
-    // Compress page to fit perPageBudget
     const canvas = document.createElement('canvas');
-    // Scale down dimensions if high resolution
     const maxDim = 1200;
     let w = page.width;
     let h = page.height;
@@ -447,7 +475,6 @@ async function buildPdfDocument() {
     const ctx = canvas.getContext('2d');
     ctx.drawImage(page.img, 0, 0, w, h);
 
-    // Iterative quality search for perPageBudget
     let q = 0.85;
     let blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', q));
     if (blob.size > perPageBudget) {
@@ -515,6 +542,151 @@ async function sharePdf() {
 }
 
 // -------------------------------------------------------------
+// ByajKhata (ब्याज-खाता) Logic
+// -------------------------------------------------------------
+function initByajDates() {
+  const today = new Date().toISOString().split('T')[0];
+  if (!byajAsOfDate.value) {
+    byajAsOfDate.value = today;
+  }
+}
+
+function addRepaymentRow(dateVal = '', amountVal = '') {
+  const row = document.createElement('div');
+  row.className = 'repayment-row';
+
+  const dateInput = document.createElement('input');
+  dateInput.type = 'date';
+  dateInput.className = 'form-input rep-date';
+  dateInput.value = dateVal || new Date().toISOString().split('T')[0];
+
+  const amountInput = document.createElement('input');
+  amountInput.type = 'number';
+  amountInput.className = 'form-input rep-amount';
+  amountInput.min = '1';
+  amountInput.step = '100';
+  amountInput.placeholder = '₹ भुगतान राशि';
+  amountInput.value = amountVal;
+
+  const removeBtn = document.createElement('button');
+  removeBtn.type = 'button';
+  removeBtn.className = 'btn btn-outline btn-small';
+  removeBtn.style.color = 'var(--danger)';
+  removeBtn.textContent = '✕';
+  removeBtn.addEventListener('click', () => row.remove());
+
+  row.appendChild(dateInput);
+  row.appendChild(amountInput);
+  row.appendChild(removeBtn);
+  repaymentsList.appendChild(row);
+}
+
+function calculateByaj() {
+  const principal = parseFloat(byajPrincipal.value) || 0;
+  const rate = parseFloat(byajRate.value) || 0;
+  const ratePeriod = byajRatePeriod.value;
+  const dayCount = byajDayCount.value;
+  const startDate = byajStartDate.value;
+  const asOfDate = byajAsOfDate.value;
+  const allocation = byajAllocation.value;
+
+  if (principal <= 0) {
+    alert('कृपया मान्य मूलधन दर्ज करें।');
+    return;
+  }
+  if (!startDate) {
+    alert('कृपया ऋण दिनांक दर्ज करें।');
+    return;
+  }
+
+  // Gather repayments
+  const repaymentRows = repaymentsList.querySelectorAll('.repayment-row');
+  const repayments = [];
+  repaymentRows.forEach(row => {
+    const d = row.querySelector('.rep-date').value;
+    const a = parseFloat(row.querySelector('.rep-amount').value) || 0;
+    if (d && a > 0) {
+      repayments.push({ date: d, amountRupees: a });
+    }
+  });
+
+  try {
+    const result = calculateByajLedger({
+      principalRupees: principal,
+      startDate,
+      asOfDate,
+      rate,
+      ratePeriod,
+      dayCount,
+      allocation,
+      repayments
+    });
+
+    lastByajResult = result;
+    renderByajResult(result);
+  } catch (err) {
+    alert(`त्रुटि (Error): ${err.message}`);
+  }
+}
+
+function renderByajResult(result) {
+  byajResultBox.classList.remove('hidden');
+  const { summary, assumptions, ledger } = result;
+
+  byajTotalOutstanding.textContent = summary.totalOutstandingRupees;
+  byajRemainingPrincipal.textContent = summary.currentPrincipalRupees;
+  byajUnpaidInterest.textContent = summary.unpaidInterestRupees;
+  byajTotalRepaid.textContent = paiseToRupees(summary.totalRepaymentsPaise);
+
+  byajDisclaimerText.textContent = assumptions.legalNotice;
+
+  // Render Table Rows
+  ledgerTableBody.innerHTML = '';
+  ledger.forEach(entry => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${entry.dateStr}</td>
+      <td>${entry.description}</td>
+      <td>${paiseToRupees(entry.amountPaise)}</td>
+      <td>${paiseToRupees(entry.principalPaise)}</td>
+      <td><strong>${paiseToRupees(entry.balancePaise)}</strong></td>
+    `;
+    ledgerTableBody.appendChild(tr);
+  });
+}
+
+function shareByajStatement() {
+  if (!lastByajResult) return;
+  const { summary, assumptions } = lastByajResult;
+
+  const text = `*₹1 Club — ब्याज-खाता हिसाब पर्ची*
+-----------------------------
+ऋण दिनांक: ${assumptions.startDate}
+हिसाब दिनांक: ${assumptions.asOfDate}
+दर: ${assumptions.quotedRate}% (${assumptions.ratePeriod === 'PER_MONTH' ? 'प्रतिमाह' : 'वार्षिक'})
+नियम: ${assumptions.allocation === 'INTEREST_FIRST' ? 'पहिले ब्याज फिर मूलधन' : 'पहिले मूलधन'}
+-----------------------------
+मूलधन: ${summary.initialPrincipalRupees}
+कुल भुगतान: ${paiseToRupees(summary.totalRepaymentsPaise)}
+शेष मूलधन: ${summary.currentPrincipalRupees}
+उपार्जित ब्याज: ${summary.unpaidInterestRupees}
+*कुल देय राशि: ${summary.totalOutstandingRupees}*
+-----------------------------
+(नोट: यह गणना केवल जांच व आपसी समझ हेतु एक सहायक टूल है।)`;
+
+  if (navigator.share) {
+    navigator.share({
+      title: 'ByajKhata Statement',
+      text
+    }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text).then(() => {
+      alert('हिसाब पर्ची कॉपी हो गई है! अब आप इसे WhatsApp पर पेस्ट कर सकते हैं।');
+    });
+  }
+}
+
+// -------------------------------------------------------------
 // Bilingual Switching
 // -------------------------------------------------------------
 function applyLanguage(lang) {
@@ -525,6 +697,9 @@ function applyLanguage(lang) {
   document.getElementById('offlineBadgeText').textContent = t('offlineBadge');
   document.getElementById('tabSingle').textContent = t('modeSingle');
   document.getElementById('tabPdf').textContent = t('modePdf');
+  document.getElementById('tabByaj').textContent = t('modeByaj');
+
+  // DocShrink
   document.getElementById('pickTitle').textContent = t('pickTitle');
   document.getElementById('pickSubtitle').textContent = t('pickSubtitle');
   document.getElementById('chooseFileBtn').textContent = t('pickImageTitle');
@@ -546,17 +721,36 @@ function applyLanguage(lang) {
   document.getElementById('legibilityText').textContent = t('legibilityWarningText');
   document.getElementById('downloadBtn').textContent = t('downloadBtn');
   document.getElementById('shareBtn').textContent = t('shareBtn');
-
   document.getElementById('pdfTargetSizeLabel').textContent = t('pdfTargetSizeLabel');
   document.getElementById('pdfAddBtn').textContent = t('addPageBtn');
   document.getElementById('downloadPdfBtn').textContent = t('downloadPdfBtn');
   document.getElementById('sharePdfBtn').textContent = t('sharePdfBtn');
+
+  // ByajKhata
+  document.getElementById('byajHeaderTitle').textContent = t('byajTitle');
+  document.getElementById('byajHeaderSubtitle').textContent = t('byajSubtitle');
+  document.getElementById('principalLabel').textContent = t('principalLabel');
+  document.getElementById('rateLabel').textContent = t('rateLabel');
+  document.getElementById('rateUnitLabel').textContent = t('rateUnitLabel');
+  document.getElementById('dayCountLabel').textContent = t('dayCountLabel');
+  document.getElementById('startDateLabel').textContent = t('startDateLabel');
+  document.getElementById('asOfDateLabel').textContent = t('asOfDateLabel');
+  document.getElementById('allocationLabel').textContent = t('allocationLabel');
+  document.getElementById('repaymentsTitle').textContent = t('repaymentsTitle');
+  document.getElementById('addRepaymentBtn').textContent = t('addRepaymentBtn');
+  document.getElementById('calcByajBtn').textContent = t('calcByajBtn');
+  document.getElementById('totalOutstandingLabel').textContent = t('totalOutstanding');
+  document.getElementById('remainingPrincipalLabel').textContent = t('remainingPrincipal');
+  document.getElementById('unpaidInterestLabel').textContent = t('unpaidInterest');
+  document.getElementById('totalRepaidLabel').textContent = t('totalRepaid');
+  document.getElementById('shareReceiptBtn').textContent = t('shareReceiptBtn');
 
   populatePresets();
   const currentPreset = getPresetById(currentPresetId);
   presetNotes.textContent = lang === 'hi' ? currentPreset.notesHi : currentPreset.notesEn;
 
   if (pdfPages.length > 0) renderPdfPages();
+  if (lastByajResult) renderByajResult(lastByajResult);
 }
 
 // -------------------------------------------------------------
@@ -633,7 +827,7 @@ pdfAddBtn.addEventListener('click', (e) => {
 });
 pdfFileInput.addEventListener('change', (e) => {
   handlePdfFiles(e.target.files);
-  pdfFileInput.value = ''; // Reset input so same files can be re-added if desired
+  pdfFileInput.value = '';
 });
 pdfDropZone.addEventListener('dragover', (e) => {
   e.preventDefault();
@@ -658,6 +852,13 @@ downloadPdfBtn.addEventListener('click', downloadPdf);
 sharePdfBtn.addEventListener('click', sharePdf);
 
 // -------------------------------------------------------------
+// Event Listeners - ByajKhata
+// -------------------------------------------------------------
+addRepaymentBtn.addEventListener('click', () => addRepaymentRow());
+calcByajBtn.addEventListener('click', calculateByaj);
+shareReceiptBtn.addEventListener('click', shareByajStatement);
+
+// -------------------------------------------------------------
 // Global Actions
 // -------------------------------------------------------------
 langToggleBtn.addEventListener('click', () => {
@@ -666,4 +867,5 @@ langToggleBtn.addEventListener('click', () => {
 
 // Initialization
 populatePresets();
+initByajDates();
 applyLanguage('hi');

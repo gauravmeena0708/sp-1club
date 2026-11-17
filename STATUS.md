@@ -1,50 +1,50 @@
 # ₹1 Club (sp-1club) Status & Handoff
 
-**Current Project State**: Active / DocShrink Feature Complete (Single Image + Multi-Page PDF + PWA)
+**Current Project State**: Active / DocShrink + ByajKhata + Android Wrapper Ready
 **Date**: 2026-11-17
 
 ---
 
 ## 1. Completed Work
 
-- Established independent repository at `/mnt/c/Users/gaura/Documents/GitHub/sp-1club` without modifying `family-tree-archive`.
-- **Core Math & Constraint Engines**:
-  - `src/core/constants.js`: $1\text{ KB} = 1024\text{ bytes}$ binary definition, quality limits, scale boundaries.
-  - `src/core/presets.js`: Dated, source-annotated recruitment portal presets (SSC, Rajasthan SSO/e-Mitra, UPSSSC, and Custom).
-  - `src/core/compressor.js`: Constraint validation, centered crop calculation, downscaling, post-condition check, legibility warnings.
-  - `src/core/pdf.js`: Dependency-free, license-safe PDF 1.4 binary stream generator using `/DCTDecode` to embed compressed JPEGs without re-compression loss.
-  - `src/core/i18n.js`: Complete Hindi-first and English bilingual catalogs.
-- **Responsive Mobile-First UI**:
-  - `src/index.html` & `src/style.css`: Dual-mode interface (Single Photo/Sign vs Multi-Page Document to PDF) with thumbnail management, aspect-ratio pills, live size badges, and legibility alerts.
-  - `src/app.js`: Connects Canvas encoders, rotation, live preview, direct file downloads, and Android Web Share API (`navigator.share`).
-- **PWA & Offline Execution**:
-  - `src/manifest.json`: Web App Manifest enabling "Add to Home Screen" on Android.
-  - `src/sw.js`: Pre-caching Service Worker enabling 100% offline launches (Airplane mode verified).
+- **Separation of Concerns**: Isolated repository at `/mnt/c/Users/gaura/Documents/GitHub/sp-1club` completely independent of `family-tree-archive`.
+- **Task 1: Native Android WebView APK Wrapper (`android/`)**:
+  - Structured Android project with `namespace 'club.one.docshrink'`, `minSdk 26`, and `targetSdk 36`.
+  - AndroidManifest requests zero internet permissions (`setBlockNetworkLoads(true)` enforced).
+  - `MainActivity.java` bridges Android system photo picker via `WebChromeClient.onShowFileChooser` and handles edge-to-edge display cutouts and back gestures.
+  - Gradle task `syncDocShrinkAssets` automatically synchronizes web assets into APK assets before every build.
+- **Task 2: Utility B: ByajKhata (ब्याज-खाता)**:
+  - `src/core/byaj_calc.js`: Deterministic, integer paise monetary arithmetic ($1 = 100\text{ paise}$).
+  - Supported day-count conventions: `MONTHLY_DESI` (completed calendar months + remaining days/30), `ACTUAL_365`, `ACTUAL_360`, and `THIRTY_360`.
+  - Supported repayment allocation rules: `INTEREST_FIRST` (पहिले ब्याज फिर मूलधन) and `PRINCIPAL_FIRST` (पहिले मूलधन फिर ब्याज).
+  - Verified against the Section 4.4 worked example (₹50,000 @ 1.5%/mo over 6 months -> ₹4,500 interest, ₹20,000 repayment leaves ₹34,500 principal + ₹3,105 interest after another 6 months = ₹37,605 total balance).
+  - Chronological transaction audit trail with printable/shareable WhatsApp statement.
+- **DocShrink (कागज़-सुधार)**:
+  - Single photo/signature compression to strict byte limits ($1\text{ KB} = 1024\text{ bytes}$).
+  - Multi-page document to PDF merger using dependency-free PDF 1.4 DCT streams.
+  - 100% offline PWA caching via Service Worker.
 - **Automated Test Suite**:
-  - 20 unit tests covering schema validation, aspect ratio math, constraint enforcement, PDF syntax integrity, multi-page indexing, and translation parity.
-- **Preview Tooling**:
-  - `scripts/serve.js`: Automatic port conflict resolution starting at port 3000.
+  - 27 unit tests passing in ~133ms across all modules with zero failures.
 
 ---
 
 ## 2. Test Verification Summary
 
 - Command: `npm test`
-- Outcome: 20 passing, 0 failing (duration: ~110ms).
+- Outcome: 27 passing, 0 failing (duration: ~133ms).
 - Tested against synthetic fixtures only (no real personal/voter records).
 
 ---
 
 ## 3. Recommended Next Milestone
 
-With DocShrink fully functional as both an offline web utility and an installable PWA with multi-page PDF capability, the logical choices for the next step are:
-
-1. **Android WebView APK Wrapper**: Bundle `sp-1club` into an installable debug APK in `sp-1club/android` (mirroring the clean offline WebView pattern from `family-tree-archive/android`).
-2. **Utility B: ByajKhata (ब्याज-खाता)**: Begin the second priority utility from the brief—transparent rural loan and interest calculations with explicitly selected financial day-count conventions (30/360, Actual/365, monthly/annual rates, interest-first repayment allocation in integer paise).
+With DocShrink (Single + Multi-page PDF + Android wrapper) and ByajKhata (Calculation engine + Ledger UI) complete:
+1. **Utility C: NyotaBahi (न्योता-बही)**: Private ceremonial gift ledger with name/village search, idempotent portable backups, and duplicate review mechanisms.
+2. **Field Verification**: Run DocShrink and ByajKhata on low-end hardware (2GB–3GB RAM) to test memory overhead and screen usability.
 
 ---
 
-## 4. Exact Next Command
+## 4. Exact Next Commands
 
 To run tests:
 ```sh
