@@ -1,6 +1,6 @@
 # ₹1 Club (sp-1club) Status & Handoff
 
-**Current Project State**: Active / MVP 1 Implemented
+**Current Project State**: Active / MVP 1 Implemented & Verified
 **Date**: 2026-11-17
 
 ---
@@ -9,7 +9,7 @@
 
 - Established independent repository at `/mnt/c/Users/gaura/Documents/GitHub/sp-1club` without modifying `family-tree-archive`.
 - Implemented core mathematical and constraint modules:
-  - `src/core/constants.js`: Defined standard $1\text{ KB} = 1024\text{ bytes}$ convention, quality boundaries, and status codes.
+  - `src/core/constants.js`: Defined standard $1\text{ KB} = 1024\text{ bytes}$ binary convention, quality boundaries, and status codes.
   - `src/core/presets.js`: Created dated and source-annotated portal presets (SSC Photo/Sign, Rajasthan SSO/e-Mitra Photo/Sign, UPSSSC Photo, and Custom mode).
   - `src/core/compressor.js`: Implemented constraint validation, centered crop box calculations, target dimension bounds, legibility warning heuristics, and deterministic binary search encoding.
   - `src/core/i18n.js`: Complete bilingual Hindi/English catalog.
@@ -19,14 +19,15 @@
   - `src/app.js`: Connects HTML5 Canvas encoder, live preview, rotation, download, and Android Web Share API (`navigator.share`).
 - Implemented zero-dependency automated test suite:
   - 17 unit tests covering schema validation, aspect ratio math, impossible constraints, minimum byte floor detection, maximum byte ceiling detection, and bilingual key parity.
-- Added standalone local server `scripts/serve.js`.
+- Enhanced preview server:
+  - `scripts/serve.js`: Added dynamic port hunting starting at port 3000 (and auto-incrementing if `EADDRINUSE` occurs) so it never crashes on occupied ports like 8080.
 
 ---
 
 ## 2. Test Verification Summary
 
-- Command: `npm test`
-- Outcome: 17 passing, 0 failing (duration: ~116ms).
+- Unit Tests: `npm test` -> 17 passing, 0 failing (duration: ~116ms).
+- Server Test: `npm start` -> Verified HTTP 200 for index, CSS, and JS with automatic port hunting.
 - Synthetic fixtures only; zero real voter/family PII included.
 
 ---
