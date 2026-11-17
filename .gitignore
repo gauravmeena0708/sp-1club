@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build and output
+dist/
+build/
+*.apk
+*.aab
+
+# OS and Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log
+
+# Android / Local
+local.properties
+.gradle/
+app/build/

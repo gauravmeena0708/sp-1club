@@ -1,0 +1,19 @@
+{
+  "name": "sp-1club",
+  "version": "0.1.0",
+  "description": "₹1 Club — Offline-first Android utilities for rural India. MVP 1: DocShrink (कागज़-सुधार)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "node scripts/serve.js"
+  },
+  "keywords": [
+    "offline-first",
+    "docshrink",
+    "image-compressor",
+    "rural-utilities",
+    "india"
+  ],
+  "author": "",
+  "license": "MIT"
+}

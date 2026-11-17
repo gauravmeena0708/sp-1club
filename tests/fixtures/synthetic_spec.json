@@ -1,0 +1,25 @@
+{
+  "notice": "Strictly synthetic fixture metadata for testing image dimension and byte constraints. No real identities, voter cards, or PII.",
+  "fixtures": [
+    {
+      "id": "synthetic_passport_photo_1",
+      "purpose": "Simulate standard passport photograph for state/central portal",
+      "aspectRatio": 0.7778,
+      "mockWidth": 1200,
+      "mockHeight": 1600,
+      "targetPreset": "ssc_photo",
+      "targetMinBytes": 20480,
+      "targetMaxBytes": 51200
+    },
+    {
+      "id": "synthetic_signature_1",
+      "purpose": "Simulate horizontal dark ink signature on white paper",
+      "aspectRatio": 2.0,
+      "mockWidth": 1600,
+      "mockHeight": 800,
+      "targetPreset": "rajasthan_sso_signature",
+      "targetMinBytes": 20480,
+      "targetMaxBytes": 51200
+    }
+  ]
+}
