@@ -18,40 +18,62 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-const PORT = process.env.PORT || 8080;
+const INITIAL_PORT = parseInt(process.env.PORT, 10) || 3000;
+const MAX_PORT_ATTEMPTS = 10;
 
-const server = http.createServer((req, res) => {
-  const urlPath = req.url.split('?')[0];
-  let filePath = path.join(SRC_DIR, urlPath === '/' ? 'index.html' : urlPath);
+function createServer() {
+  return http.createServer((req, res) => {
+    const urlPath = req.url.split('?')[0];
+    let filePath = path.join(SRC_DIR, urlPath === '/' ? 'index.html' : urlPath);
 
-  // Security: prevent directory traversal
-  if (!filePath.startsWith(SRC_DIR)) {
-    res.writeHead(403);
-    res.end('Forbidden');
-    return;
-  }
-
-  fs.stat(filePath, (err, stats) => {
-    if (err || !stats.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('404 Not Found');
+    // Security: prevent directory traversal
+    if (!filePath.startsWith(SRC_DIR)) {
+      res.writeHead(403);
+      res.end('Forbidden');
       return;
     }
 
-    const ext = path.extname(filePath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    fs.stat(filePath, (err, stats) => {
+      if (err || !stats.isFile()) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('404 Not Found');
+        return;
+      }
 
-    res.writeHead(200, {
-      'Content-Type': contentType,
-      'Cache-Control': 'no-cache'
+      const ext = path.extname(filePath).toLowerCase();
+      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Cache-Control': 'no-cache'
+      });
+
+      const stream = fs.createReadStream(filePath);
+      stream.pipe(res);
     });
-
-    const stream = fs.createReadStream(filePath);
-    stream.pipe(res);
   });
-});
+}
 
-server.listen(PORT, () => {
-  console.log(`₹1 Club DocShrink preview server running at http://localhost:${PORT}`);
-  console.log('Press Ctrl+C to stop.');
-});
+function startListening(port, attemptsLeft) {
+  const server = createServer();
+
+  server.once('error', (err) => {
+    if (err.code === 'EADDRINUSE' && attemptsLeft > 0) {
+      console.warn(`Port ${port} is already in use. Retrying on port ${port + 1}...`);
+      startListening(port + 1, attemptsLeft - 1);
+    } else {
+      console.error(`Failed to start server: ${err.message}`);
+      process.exit(1);
+    }
+  });
+
+  server.listen(port, () => {
+    console.log(`\n======================================================`);
+    console.log(`₹1 Club: DocShrink (कागज़-सुधार) preview server ready!`);
+    console.log(`URL: http://localhost:${port}`);
+    console.log(`======================================================\n`);
+    console.log(`Press Ctrl+C to stop.`);
+  });
+}
+
+startListening(INITIAL_PORT, MAX_PORT_ATTEMPTS);
