@@ -3,7 +3,7 @@
  * Precaches all static assets on install and serves cache-first.
  */
 
-const CACHE_NAME = 'r1club-v2';
+const CACHE_NAME = 'r1club-v3';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -15,6 +15,8 @@ const PRECACHE_URLS = [
   './core/compressor.js',
   './core/pdf.js',
   './core/byaj_calc.js',
+  './core/phonetic.js',
+  './core/nyota_store.js',
   './core/i18n.js'
 ];
 

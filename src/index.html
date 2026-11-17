@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#15803d">
-  <meta name="description" content="₹1 Club — Offline Photo, Signature, PDF Sizer and Interest Ledger">
+  <meta name="description" content="₹1 Club — Offline Utilities Suite for Rural India">
   <title>₹1 Club (एक रुपया क्लब)</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
@@ -30,6 +30,7 @@
       <button type="button" id="tabSingle" class="tab-btn active">कागज़-सुधार</button>
       <button type="button" id="tabPdf" class="tab-btn">दस्तावेज़ PDF</button>
       <button type="button" id="tabByaj" class="tab-btn">ब्याज-खाता</button>
+      <button type="button" id="tabNyota" class="tab-btn">न्योता-बही</button>
     </nav>
   </header>
 
@@ -167,7 +168,6 @@
         <h2 id="byajHeaderTitle" class="drop-title" style="margin-bottom: 4px;">ब्याज-खाता (ByajKhata)</h2>
         <p id="byajHeaderSubtitle" class="drop-subtitle" style="margin-bottom: 16px;">पारदर्शी ग्रामीण ऋण व ब्याज गणना</p>
 
-        <!-- Loan Input Fields -->
         <div class="size-bounds-grid">
           <div class="input-field">
             <label for="byajPrincipal" id="principalLabel" class="field-label">मूलधन (₹ Principal):</label>
@@ -216,24 +216,18 @@
           </select>
         </div>
 
-        <!-- Repayments Section -->
         <div class="control-group">
           <div class="pages-summary">
             <label id="repaymentsTitle" class="control-label" style="margin-bottom:0;">किस्त व भुगतान विवरण:</label>
             <button type="button" id="addRepaymentBtn" class="btn btn-outline btn-small">+ भुगतान जोड़ें</button>
           </div>
-          <div id="repaymentsList" class="repayments-list">
-            <!-- Dynamic repayment rows -->
-          </div>
+          <div id="repaymentsList" class="repayments-list"></div>
         </div>
 
-        <!-- Calculate Button -->
         <button type="button" id="calcByajBtn" class="btn btn-primary btn-large" style="width: 100%; margin-top: 10px;">हिसाब निकालें (Calculate)</button>
 
-        <!-- Ledger Statement Output -->
         <div id="byajResultBox" class="byaj-result-box hidden">
           <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border);">
-
           <div class="summary-cards-grid">
             <div class="summary-card total-card">
               <span id="totalOutstandingLabel" class="card-label">कुल देय राशि</span>
@@ -253,7 +247,6 @@
             </div>
           </div>
 
-          <!-- Transaction Audit Table -->
           <h3 style="font-size: 0.95rem; margin: 16px 0 8px;">लेनदेन बही (Audit Ledger):</h3>
           <div class="table-responsive">
             <table class="ledger-table">
@@ -270,7 +263,6 @@
             </table>
           </div>
 
-          <!-- Disclaimer Notice -->
           <div class="preset-info-box" style="margin-top: 14px;">
             <p id="byajDisclaimerText" class="preset-notes"></p>
           </div>
@@ -279,6 +271,92 @@
             <button id="shareReceiptBtn" class="btn btn-accent btn-large" type="button">हिसाब पर्ची शेयर करें (WhatsApp)</button>
           </div>
         </div>
+      </section>
+    </div>
+
+    <!-- ================= NYOTABAHI MODE ================= -->
+    <div id="nyotaModeView" class="hidden">
+      <section class="card">
+        <h2 id="nyotaHeaderTitle" class="drop-title" style="margin-bottom: 4px;">न्योता-बही (NyotaBahi)</h2>
+        <p id="nyotaHeaderSubtitle" class="drop-subtitle" style="margin-bottom: 16px;">निजी पारिवारिक व सामाजिक न्योता/भात खाता</p>
+
+        <!-- Event Selection / Creation -->
+        <div class="control-group">
+          <div class="pages-summary">
+            <label for="nyotaEventSelect" id="eventLabel" class="control-label" style="margin-bottom:0;">अवसर / कार्यक्रम:</label>
+            <button type="button" id="createEventBtn" class="btn btn-outline btn-small">+ नया अवसर</button>
+          </div>
+          <select id="nyotaEventSelect" class="form-select" style="margin-top: 6px;"></select>
+        </div>
+
+        <!-- Event Total Summary Cards -->
+        <div class="summary-cards-grid" style="margin-top: 10px;">
+          <div class="summary-card total-card">
+            <span id="totalAmountLabel" class="card-label">कुल न्योता राशि</span>
+            <span id="nyotaTotalRupees" class="card-val">₹0.00</span>
+          </div>
+          <div class="summary-card">
+            <span id="totalEntriesLabel" class="card-label">कुल प्रविष्टियां</span>
+            <span id="nyotaTotalCount" class="card-val">0</span>
+          </div>
+        </div>
+
+        <!-- Quick Gift Entry Form -->
+        <div class="nyota-entry-box">
+          <div class="size-bounds-grid">
+            <div class="input-field">
+              <label for="nyotaGuestName" id="guestNameLabel" class="field-label">अतिथि का नाम:</label>
+              <input type="text" id="nyotaGuestName" class="form-input" placeholder="जैसे: रामदयाल शर्मा">
+            </div>
+            <div class="input-field">
+              <label for="nyotaGuestRelative" id="guestRelativeLabel" class="field-label">पिता / पति / रिश्तेदार:</label>
+              <input type="text" id="nyotaGuestRelative" class="form-input" placeholder="जैसे: किशन लाल">
+            </div>
+          </div>
+
+          <div class="size-bounds-grid">
+            <div class="input-field">
+              <label for="nyotaGuestVillage" id="guestVillageLabel" class="field-label">गाँव / ढाणी / शहर:</label>
+              <input type="text" id="nyotaGuestVillage" class="form-input" placeholder="जैसे: गंगापुर सिटी">
+            </div>
+            <div class="input-field">
+              <label for="nyotaGuestAmount" id="guestAmountLabel" class="field-label">न्योता राशि (₹):</label>
+              <input type="number" id="nyotaGuestAmount" class="form-input" min="1" step="1" placeholder="501" value="501">
+            </div>
+          </div>
+
+          <button type="button" id="addGiftBtn" class="btn btn-primary" style="width: 100%; margin-top: 8px;">+ न्योता दर्ज करें</button>
+        </div>
+
+        <!-- Live Phonetic Search Bar -->
+        <div class="control-group" style="margin-top: 16px;">
+          <input type="search" id="nyotaSearchInput" class="form-input" placeholder="नाम, रिश्तेदार या गाँव से खोजें (हिंदी या English)...">
+        </div>
+
+        <!-- Gifts List Table -->
+        <div class="table-responsive" style="margin-top: 8px;">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>क्र.सं.</th>
+                <th>नाम</th>
+                <th>पिता / रिश्तेदार</th>
+                <th>गाँव</th>
+                <th>राशि</th>
+              </tr>
+            </thead>
+            <tbody id="nyotaTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Backup & Share Toolbar -->
+        <div class="action-buttons" style="margin-top: 16px;">
+          <button id="shareNyotaListBtn" class="btn btn-accent" type="button">पर्ची शेयर करें (WhatsApp)</button>
+          <button id="exportBackupBtn" class="btn btn-outline" type="button">बैकअप फ़ाइल (Export)</button>
+        </div>
+
+        <input type="file" id="importBackupInput" accept=".json,application/json" class="visually-hidden">
+        <button id="importBackupBtn" class="btn btn-outline btn-small" type="button" style="width: 100%; margin-top: 8px;">बैकअप जोड़ें (Import JSON)</button>
       </section>
     </div>
   </main>

@@ -11,6 +11,7 @@ export const STRINGS = {
     modeSingle: 'कागज़-सुधार',
     modePdf: 'दस्तावेज़ PDF',
     modeByaj: 'ब्याज-खाता',
+    modeNyota: 'न्योता-बही',
 
     // DocShrink Strings
     pickImageTitle: 'फ़ोटो या हस्ताक्षर चुनें',
@@ -77,7 +78,24 @@ export const STRINGS = {
     unpaidInterest: 'उपार्जित ब्याज (Unpaid Interest):',
     totalRepaid: 'कुल भुगतान (Total Repaid):',
     shareReceiptBtn: 'हिसाब पर्ची शेयर करें (WhatsApp)',
-    byajDisclaimer: 'सूचना: यह गणना आपसी समझ व जांच हेतु एक सहायक उपकरण है। यह किसी ऋण वसूली या कानूनी विवाद का अंतिम प्रमाण नहीं है।'
+    byajDisclaimer: 'सूचना: यह गणना आपसी समझ व जांच हेतु एक सहायक उपकरण है। यह किसी ऋण वसूली या कानूनी विवाद का अंतिम प्रमाण नहीं है।',
+
+    // NyotaBahi Strings
+    nyotaTitle: 'न्योता-बही (NyotaBahi)',
+    nyotaSubtitle: 'निजी पारिवारिक व सामाजिक न्योता/भात खाता (नाम व गाँव खोज सहित)',
+    eventLabel: 'अवसर / कार्यक्रम:',
+    createEventBtn: '+ नया अवसर',
+    guestNameLabel: 'अतिथि का नाम:',
+    guestRelativeLabel: 'पिता / पति / रिश्तेदार:',
+    guestVillageLabel: 'गाँव / ढाणी:',
+    guestAmountLabel: 'न्योता राशि (₹):',
+    addGiftBtn: '+ न्योता दर्ज करें',
+    searchPlaceholder: 'नाम, रिश्तेदार या गाँव से खोजें (हिंदी या English)...',
+    totalEntriesLabel: 'कुल प्रविष्टियां:',
+    totalAmountLabel: 'कुल न्योता राशि:',
+    exportBackupBtn: 'बैकअप फ़ाइल (Export JSON)',
+    importBackupBtn: 'बैकअप जोड़ें (Import JSON)',
+    shareNyotaListBtn: 'पर्ची शेयर करें (WhatsApp)'
   },
   en: {
     appTitle: '₹1 Club (एक रुपया क्लब)',
@@ -86,6 +104,7 @@ export const STRINGS = {
     modeSingle: 'DocShrink',
     modePdf: 'Document PDF',
     modeByaj: 'ByajKhata',
+    modeNyota: 'NyotaBahi',
 
     // DocShrink Strings
     pickImageTitle: 'Choose Photo or Signature',
@@ -152,7 +171,24 @@ export const STRINGS = {
     unpaidInterest: 'Unpaid Interest:',
     totalRepaid: 'Total Repaid:',
     shareReceiptBtn: 'Share Statement (WhatsApp)',
-    byajDisclaimer: 'Notice: This tool is a calculation aid for mutual transparency. It does not constitute legal proof of enforceable debt.'
+    byajDisclaimer: 'Notice: This tool is a calculation aid for mutual transparency. It does not constitute legal proof of enforceable debt.',
+
+    // NyotaBahi Strings
+    nyotaTitle: 'NyotaBahi (न्योता-बही)',
+    nyotaSubtitle: 'Private ceremonial gift ledger with name & village search',
+    eventLabel: 'Event / Ceremony:',
+    createEventBtn: '+ New Event',
+    guestNameLabel: 'Guest Name:',
+    guestRelativeLabel: 'Relative / Father:',
+    guestVillageLabel: 'Village / Town:',
+    guestAmountLabel: 'Gift Amount (₹):',
+    addGiftBtn: '+ Record Gift',
+    searchPlaceholder: 'Search by name, relative or village (Hindi/English)...',
+    totalEntriesLabel: 'Total Entries:',
+    totalAmountLabel: 'Total Gifts Amount:',
+    exportBackupBtn: 'Export Backup (JSON)',
+    importBackupBtn: 'Import Backup (JSON)',
+    shareNyotaListBtn: 'Share List (WhatsApp)'
   }
 };
 

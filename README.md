@@ -24,6 +24,14 @@ A collection of lightweight, 100% offline utilities designed for rural and semi-
   - `PRINCIPAL_FIRST` (पहिले मूलधन फिर ब्याज)
 - **Audit Ledger & WhatsApp Receipt**: Full chronological transaction ledger showing exact principal, interest accruals, repayments, and remaining balance.
 
+### 3. NyotaBahi (न्योता-बही)
+- **Ceremonial Gift Ledger**: Fast, offline tracking of cash gifts (न्योता, भात, मायरा) for weddings and village ceremonies.
+- **Phonetic & Multi-Field Search**: Instant cross-script search (Hindi Devanagari & English) with symmetric Y/य preservation, proper conjunct/nukta handling, and strict Kumar vs Kumawat distinction.
+- **Multi-Device Backup & Merge**:
+  - Idempotent JSON backups with stable record IDs.
+  - Independent duplicate detection that flags same-name/village/amount matches for manual user review instead of silently deleting records.
+- **WhatsApp Summary Sharing**: Formats clean text receipts for direct WhatsApp distribution.
+
 ---
 
 ## Android App Wrapper (`android/`)
@@ -47,10 +55,10 @@ cd android && ./gradlew assembleDebug
 ```sh
 npm test
 ```
-Runs 27 automated unit tests covering constraint bounds, aspect ratio cropping, PDF binary generation, and financial interest ledger algorithms.
+Runs 37 automated unit tests covering constraint bounds, aspect ratio cropping, PDF binary generation, financial interest ledger algorithms, phonetic search rules, and idempotent backup merging.
 
 ### Preview Server
 ```sh
 npm start
 ```
-Starts local server with dynamic port fallback (defaults to `http://localhost:3000`).
+Starts local preview server with dynamic port fallback (defaults to `http://localhost:3000`).

@@ -1,6 +1,7 @@
 /**
  * ₹1 Club Main UI Controller
- * Orchestrates DocShrink (Single Image & Multi-Page PDF) and ByajKhata (Interest Ledger).
+ * Orchestrates DocShrink (Single Image & Multi-Page PDF), ByajKhata (Interest Ledger),
+ * and NyotaBahi (Ceremonial Gift Ledger with Phonetic Search).
  */
 
 import { BYTES_PER_KB, COMPRESSION_STATUS } from './core/constants.js';
@@ -15,15 +16,19 @@ import {
   ALLOCATION,
   RATE_PERIOD
 } from './core/byaj_calc.js';
+import { NyotaStore } from './core/nyota_store.js';
 import { setLang, getLang, t, STRINGS } from './core/i18n.js';
 
 // Navigation Elements
 const tabSingle = document.getElementById('tabSingle');
 const tabPdf = document.getElementById('tabPdf');
 const tabByaj = document.getElementById('tabByaj');
+const tabNyota = document.getElementById('tabNyota');
+
 const singleModeView = document.getElementById('singleModeView');
 const pdfModeView = document.getElementById('pdfModeView');
 const byajModeView = document.getElementById('byajModeView');
+const nyotaModeView = document.getElementById('nyotaModeView');
 const langToggleBtn = document.getElementById('langToggleBtn');
 
 // DocShrink Single Mode Elements
@@ -83,6 +88,23 @@ const ledgerTableBody = document.getElementById('ledgerTableBody');
 const byajDisclaimerText = document.getElementById('byajDisclaimerText');
 const shareReceiptBtn = document.getElementById('shareReceiptBtn');
 
+// NyotaBahi Elements
+const nyotaEventSelect = document.getElementById('nyotaEventSelect');
+const createEventBtn = document.getElementById('createEventBtn');
+const nyotaTotalRupees = document.getElementById('nyotaTotalRupees');
+const nyotaTotalCount = document.getElementById('nyotaTotalCount');
+const nyotaGuestName = document.getElementById('nyotaGuestName');
+const nyotaGuestRelative = document.getElementById('nyotaGuestRelative');
+const nyotaGuestVillage = document.getElementById('nyotaGuestVillage');
+const nyotaGuestAmount = document.getElementById('nyotaGuestAmount');
+const addGiftBtn = document.getElementById('addGiftBtn');
+const nyotaSearchInput = document.getElementById('nyotaSearchInput');
+const nyotaTableBody = document.getElementById('nyotaTableBody');
+const shareNyotaListBtn = document.getElementById('shareNyotaListBtn');
+const exportBackupBtn = document.getElementById('exportBackupBtn');
+const importBackupBtn = document.getElementById('importBackupBtn');
+const importBackupInput = document.getElementById('importBackupInput');
+
 // State
 let rawImage = null;
 let rawFile = null;
@@ -97,6 +119,8 @@ let currentPdfBlob = null;
 let currentPdfUrl = null;
 
 let lastByajResult = null;
+
+const nyotaStore = new NyotaStore(typeof window !== 'undefined' ? window.localStorage : null);
 
 // -------------------------------------------------------------
 // PWA Service Worker Registration
@@ -116,9 +140,12 @@ function switchMode(mode) {
   tabSingle.classList.remove('active');
   tabPdf.classList.remove('active');
   tabByaj.classList.remove('active');
+  tabNyota.classList.remove('active');
+
   singleModeView.classList.add('hidden');
   pdfModeView.classList.add('hidden');
   byajModeView.classList.add('hidden');
+  nyotaModeView.classList.add('hidden');
 
   if (mode === 'single') {
     tabSingle.classList.add('active');
@@ -129,12 +156,17 @@ function switchMode(mode) {
   } else if (mode === 'byaj') {
     tabByaj.classList.add('active');
     byajModeView.classList.remove('hidden');
+  } else if (mode === 'nyota') {
+    tabNyota.classList.add('active');
+    nyotaModeView.classList.remove('hidden');
+    refreshNyotaUI();
   }
 }
 
 tabSingle.addEventListener('click', () => switchMode('single'));
 tabPdf.addEventListener('click', () => switchMode('pdf'));
 tabByaj.addEventListener('click', () => switchMode('byaj'));
+tabNyota.addEventListener('click', () => switchMode('nyota'));
 
 // -------------------------------------------------------------
 // DocShrink: Single Mode
@@ -542,7 +574,7 @@ async function sharePdf() {
 }
 
 // -------------------------------------------------------------
-// ByajKhata (ब्याज-खाता) Logic
+// ByajKhata Logic
 // -------------------------------------------------------------
 function initByajDates() {
   const today = new Date().toISOString().split('T')[0];
@@ -599,7 +631,6 @@ function calculateByaj() {
     return;
   }
 
-  // Gather repayments
   const repaymentRows = repaymentsList.querySelectorAll('.repayment-row');
   const repayments = [];
   repaymentRows.forEach(row => {
@@ -640,7 +671,6 @@ function renderByajResult(result) {
 
   byajDisclaimerText.textContent = assumptions.legalNotice;
 
-  // Render Table Rows
   ledgerTableBody.innerHTML = '';
   ledger.forEach(entry => {
     const tr = document.createElement('tr');
@@ -687,6 +717,154 @@ function shareByajStatement() {
 }
 
 // -------------------------------------------------------------
+// NyotaBahi (न्योता-बही) Logic
+// -------------------------------------------------------------
+function refreshNyotaUI() {
+  // Ensure at least one event exists
+  if (nyotaStore.events.length === 0) {
+    nyotaStore.createEvent({ name: 'विवाह समारोह' });
+  }
+
+  // Populate events select
+  nyotaEventSelect.innerHTML = '';
+  nyotaStore.events.forEach(evt => {
+    const opt = document.createElement('option');
+    opt.value = evt.id;
+    opt.textContent = `${evt.name} (${evt.date || ''})`;
+    nyotaEventSelect.appendChild(opt);
+  });
+
+  renderNyotaGifts();
+}
+
+function renderNyotaGifts() {
+  const eventId = nyotaEventSelect.value;
+  if (!eventId) return;
+
+  const query = nyotaSearchInput.value || '';
+  const gifts = nyotaStore.searchGifts(eventId, query);
+  const summary = nyotaStore.getEventSummary(eventId);
+
+  nyotaTotalRupees.textContent = summary.totalRupees;
+  nyotaTotalCount.textContent = String(summary.count);
+
+  nyotaTableBody.innerHTML = '';
+  if (gifts.length === 0) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="5" style="text-align:center; color: var(--text-muted);">कोई प्रविष्टि नहीं मिली।</td>`;
+    nyotaTableBody.appendChild(tr);
+    return;
+  }
+
+  gifts.forEach((g, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td><strong>${g.name}</strong></td>
+      <td>${g.relative || '-'}</td>
+      <td>${g.village || '-'}</td>
+      <td><span style="color: var(--primary); font-weight:700;">${paiseToRupees(g.amountPaise)}</span></td>
+    `;
+    nyotaTableBody.appendChild(tr);
+  });
+}
+
+function handleAddGift() {
+  const eventId = nyotaEventSelect.value;
+  const name = nyotaGuestName.value.trim();
+  const relative = nyotaGuestRelative.value.trim();
+  const village = nyotaGuestVillage.value.trim();
+  const amount = parseFloat(nyotaGuestAmount.value) || 0;
+
+  if (!name) {
+    alert('कृपया अतिथि का नाम दर्ज करें।');
+    return;
+  }
+  if (amount <= 0) {
+    alert('कृपया मान्य न्योता राशि दर्ज करें।');
+    return;
+  }
+
+  nyotaStore.addGift({
+    eventId,
+    name,
+    relative,
+    village,
+    amountRupees: amount
+  });
+
+  // Reset fields for rapid entry
+  nyotaGuestName.value = '';
+  nyotaGuestRelative.value = '';
+  nyotaGuestName.focus();
+
+  renderNyotaGifts();
+}
+
+function handleCreateEvent() {
+  const name = prompt('नए अवसर/कार्यक्रम का नाम दर्ज करें (जैसे: पिंकी का विवाह):');
+  if (name && name.trim()) {
+    const evt = nyotaStore.createEvent({ name: name.trim() });
+    refreshNyotaUI();
+    nyotaEventSelect.value = evt.id;
+    renderNyotaGifts();
+  }
+}
+
+function shareNyotaList() {
+  const eventId = nyotaEventSelect.value;
+  const text = nyotaStore.exportShareableText(eventId);
+  if (!text) return;
+
+  if (navigator.share) {
+    navigator.share({
+      title: 'NyotaBahi Statement',
+      text
+    }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text).then(() => {
+      alert('न्योता सूची कॉपी हो गई है! अब आप इसे WhatsApp पर पेस्ट कर सकते हैं।');
+    });
+  }
+}
+
+function exportNyotaBackup() {
+  const data = nyotaStore.exportJson();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `nyota_bahi_backup_${new Date().toISOString().split('T')[0]}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importNyotaBackup(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (event) => {
+    try {
+      const data = JSON.parse(event.target.result);
+      const res = nyotaStore.importJson(data);
+
+      let msg = `बैकअप सफलतापूर्वक जुड़ गया!\n- नए कार्यक्रम: ${res.importedEventsCount}\n- नए न्योते: ${res.importedGiftsCount}`;
+      if (res.potentialDuplicates.length > 0) {
+        msg += `\n\n⚠️ ध्यान दें: ${res.potentialDuplicates.length} संभावित डुप्लीकेट प्रविष्टियां मिली हैं (समान नाम, गाँव व राशि)। इन्हें सुरक्षित रखा गया है, कृपया जांच लें।`;
+      }
+      alert(msg);
+      refreshNyotaUI();
+    } catch (err) {
+      alert(`बैकअप पढ़ने में त्रुटि: ${err.message}`);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// -------------------------------------------------------------
 // Bilingual Switching
 // -------------------------------------------------------------
 function applyLanguage(lang) {
@@ -698,6 +876,7 @@ function applyLanguage(lang) {
   document.getElementById('tabSingle').textContent = t('modeSingle');
   document.getElementById('tabPdf').textContent = t('modePdf');
   document.getElementById('tabByaj').textContent = t('modeByaj');
+  document.getElementById('tabNyota').textContent = t('modeNyota');
 
   // DocShrink
   document.getElementById('pickTitle').textContent = t('pickTitle');
@@ -745,12 +924,30 @@ function applyLanguage(lang) {
   document.getElementById('totalRepaidLabel').textContent = t('totalRepaid');
   document.getElementById('shareReceiptBtn').textContent = t('shareReceiptBtn');
 
+  // NyotaBahi
+  document.getElementById('nyotaHeaderTitle').textContent = t('nyotaTitle');
+  document.getElementById('nyotaHeaderSubtitle').textContent = t('nyotaSubtitle');
+  document.getElementById('eventLabel').textContent = t('eventLabel');
+  document.getElementById('createEventBtn').textContent = t('createEventBtn');
+  document.getElementById('guestNameLabel').textContent = t('guestNameLabel');
+  document.getElementById('guestRelativeLabel').textContent = t('guestRelativeLabel');
+  document.getElementById('guestVillageLabel').textContent = t('guestVillageLabel');
+  document.getElementById('guestAmountLabel').textContent = t('guestAmountLabel');
+  document.getElementById('addGiftBtn').textContent = t('addGiftBtn');
+  document.getElementById('nyotaSearchInput').placeholder = t('searchPlaceholder');
+  document.getElementById('totalEntriesLabel').textContent = t('totalEntriesLabel');
+  document.getElementById('totalAmountLabel').textContent = t('totalAmountLabel');
+  document.getElementById('exportBackupBtn').textContent = t('exportBackupBtn');
+  document.getElementById('importBackupBtn').textContent = t('importBackupBtn');
+  document.getElementById('shareNyotaListBtn').textContent = t('shareNyotaListBtn');
+
   populatePresets();
   const currentPreset = getPresetById(currentPresetId);
   presetNotes.textContent = lang === 'hi' ? currentPreset.notesHi : currentPreset.notesEn;
 
   if (pdfPages.length > 0) renderPdfPages();
   if (lastByajResult) renderByajResult(lastByajResult);
+  refreshNyotaUI();
 }
 
 // -------------------------------------------------------------
@@ -857,6 +1054,18 @@ sharePdfBtn.addEventListener('click', sharePdf);
 addRepaymentBtn.addEventListener('click', () => addRepaymentRow());
 calcByajBtn.addEventListener('click', calculateByaj);
 shareReceiptBtn.addEventListener('click', shareByajStatement);
+
+// -------------------------------------------------------------
+// Event Listeners - NyotaBahi
+// -------------------------------------------------------------
+nyotaEventSelect.addEventListener('change', () => renderNyotaGifts());
+createEventBtn.addEventListener('click', handleCreateEvent);
+addGiftBtn.addEventListener('click', handleAddGift);
+nyotaSearchInput.addEventListener('input', () => renderNyotaGifts());
+shareNyotaListBtn.addEventListener('click', shareNyotaList);
+exportBackupBtn.addEventListener('click', exportNyotaBackup);
+importBackupBtn.addEventListener('click', () => importBackupInput.click());
+importBackupInput.addEventListener('change', importNyotaBackup);
 
 // -------------------------------------------------------------
 // Global Actions
